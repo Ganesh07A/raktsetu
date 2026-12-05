@@ -420,7 +420,7 @@ export class RequestService {
       searching: ['bank_found', 'donors_notified', 'cancelled', 'expired'],
       bank_found: ['donors_notified', 'fulfilled', 'cancelled', 'expired'],
       donors_notified: ['fulfilled', 'cancelled', 'expired'],
-      fulfilled: ['donors_notified'], // only allowed if sole accepted donor declines
+      fulfilled: ['donors_notified', 'cancelled'], // allow re-opening on decline or seeker-initiated close
       cancelled: [], // terminal
       expired: [], // terminal
     };
