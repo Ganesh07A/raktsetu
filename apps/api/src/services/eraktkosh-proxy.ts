@@ -11,6 +11,7 @@ import {
   SEED_BLOOD_BANKS,
   STATES_AND_DISTRICTS,
 } from '@repo/db';
+import { redisCache } from './redis-cache';
 
 export interface ERaktKoshSearchParams {
   stateCode?: string;
@@ -52,9 +53,8 @@ const ERAKTKOSH_COMPONENT_CODES: Record<ComponentType, string> = {
 };
 
 export class ERaktKoshProxyService {
-  private cache = new Map<string, CacheEntry>();
-  // 24-hour daily cache TTL as requested by user
-  private readonly CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+  // 15-minute city-level Redis cache TTL for hot blood bank lookups
+  private readonly CACHE_TTL_SECONDS = 15 * 60;
   private readonly TIMEOUT_MS = 4000; // 4 seconds before fallback
   private readonly ERAKTKOSH_AJAX_URL =
     process.env.ERAKTKOSH_AJAX_URL ||
@@ -119,13 +119,30 @@ export class ERaktKoshProxyService {
     params: ERaktKoshSearchParams
   ): Promise<ERaktKoshProxyResult> {
     const cacheKey = this.generateCacheKey(params);
-    const cached = this.cache.get(cacheKey);
+    const cachedBanks = await redisCache.getJson<BloodBankCardData[]>(cacheKey);
 
-    // Return instant cached data if within daily TTL
-    if (cached && Date.now() - cached.timestamp < this.CACHE_TTL_MS) {
+    // Return instant cached city data if within 15-min TTL, re-scoring distance for this user
+    if (cachedBanks && cachedBanks.length > 0) {
+      const rescored = cachedBanks.map((bank) => {
+        if (
+          params.lat !== undefined &&
+          params.lng !== undefined &&
+          bank.latitude !== null &&
+          bank.longitude !== null
+        ) {
+          return {
+            ...bank,
+            distanceKm: Number(
+              haversineDistance(params.lat, params.lng, bank.latitude, bank.longitude).toFixed(1)
+            ),
+          };
+        }
+        return bank;
+      });
+      this.sortBanks(rescored);
       return {
-        banks: cached.data,
-        source: 'combined',
+        banks: rescored,
+        source: rescored[0]?.source === 'eraktkosh' ? 'eraktkosh' : 'combined',
         cached: true,
       };
     }
@@ -206,11 +223,8 @@ export class ERaktKoshProxyService {
       source = 'database';
     } else {
       if (externalSuccess && liveBanks.length > 0) {
-        // Merge verified seed banks within search radius if not already in liveBanks
-        const seenNames = new Set(liveBanks.map((b) => b.name.toLowerCase()));
-        const additionalSeed = seedBanks.filter((b) => !seenNames.has(b.name.toLowerCase()));
-        finalBanks = [...liveBanks, ...additionalSeed];
-        source = 'combined';
+        finalBanks = liveBanks;
+        source = 'eraktkosh';
       } else if (params.lat !== undefined && params.lng !== undefined) {
         // eRaktKosh external live request unavailable (e.g. geo-blocked outside India).
         // Fetch verified open data blood banks for the exact coordinates and district.
@@ -225,9 +239,22 @@ export class ERaktKoshProxyService {
       }
     }
 
-    // Prioritize records with the requested stock, then sort by measured distance.
-    // Unknown distances are always placed after records with real coordinates.
-    finalBanks.sort((a, b) => {
+    this.sortBanks(finalBanks);
+
+    // Store in 15-min Redis cache (city-level) when we have results
+    if (finalBanks.length > 0) {
+      await redisCache.setJson(cacheKey, finalBanks, this.CACHE_TTL_SECONDS);
+    }
+
+    return {
+      banks: finalBanks,
+      source,
+      cached: false,
+    };
+  }
+
+  private sortBanks(banks: BloodBankCardData[]): void {
+    banks.sort((a, b) => {
       const aHasStock = a.stock.some((item) => (item.unitsAvailable ?? 0) > 0);
       const bHasStock = b.stock.some((item) => (item.unitsAvailable ?? 0) > 0);
       if (aHasStock !== bHasStock) return aHasStock ? -1 : 1;
@@ -236,18 +263,6 @@ export class ERaktKoshProxyService {
       if (a.distanceKm === null || b.distanceKm === null) return 0;
       return a.distanceKm - b.distanceKm;
     });
-
-    // Store in daily cache (24 hours TTL)
-    this.cache.set(cacheKey, {
-      timestamp: Date.now(),
-      data: finalBanks,
-    });
-
-    return {
-      banks: finalBanks,
-      source,
-      cached: false,
-    };
   }
 
   /**
@@ -530,22 +545,28 @@ export class ERaktKoshProxyService {
   }
 
   private generateCacheKey(params: ERaktKoshSearchParams): string {
-    const state = params.stateCode || 'all';
-    const district = params.districtCode || 'all';
+    const state = (params.stateCode || '').trim().toLowerCase() || 'all';
+    const district = (params.districtCode || '').trim().toLowerCase() || 'all';
     const group = params.bloodGroup || 'all';
     const comp = params.componentType || 'whole_blood';
-    const lat = params.lat !== undefined ? params.lat.toFixed(3) : 'none';
-    const lng = params.lng !== undefined ? params.lng.toFixed(3) : 'none';
-    const rad = params.radiusKm || 10;
-    return `${state}:${district}:${group}:${comp}:${lat}:${lng}:${rad}`;
+
+    // City/district-level cache key so nearby users in the same city share hot eRaktKosh data
+    if (state !== 'all' || district !== 'all') {
+      return `eraktkosh:v1:${state}:${district}:${group}:${comp}`;
+    }
+
+    // Fallback to ~11 km city-grid key when only coordinates are provided
+    const latGrid = params.lat !== undefined ? params.lat.toFixed(1) : 'none';
+    const lngGrid = params.lng !== undefined ? params.lng.toFixed(1) : 'none';
+    return `eraktkosh:v1:geo:${latGrid}:${lngGrid}:${group}:${comp}`;
   }
 
   public clearCache(): void {
-    this.cache.clear();
+    redisCache.clearMemory();
   }
 
   public getCacheSize(): number {
-    return this.cache.size;
+    return redisCache.getMemorySize();
   }
 }
 
