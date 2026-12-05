@@ -8,10 +8,9 @@ type ActionableNotificationOptions = NotificationOptions & {
   actions: Array<{ action: string; title: string }>;
 };
 
-
 function playEmergencyChime() {
   try {
-    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
     const osc = ctx.createOscillator();
@@ -37,6 +36,7 @@ export function ForegroundPushListener() {
     void listenForForegroundPush(async (payload) => {
       if (!active || !('serviceWorker' in navigator)) return;
       const data = payload.data || {};
+      const isNonBloodRequest = data.type === 'otp_verification' || data.type === 'camp_reminder';
       const registration = await navigator.serviceWorker.ready;
       const options: ActionableNotificationOptions = {
         body: data.body || 'A nearby patient may need your help.',
@@ -45,25 +45,30 @@ export function ForegroundPushListener() {
         tag: data.tag || `raktsetu-${data.requestId || 'alert'}`,
         data: { responsePath: data.responsePath || '/' },
         requireInteraction: true,
-        actions: data.language === 'hi'
-          ? [
-              { action: 'accept', title: 'मैं उपलब्ध हूँ' },
-              { action: 'decline', title: 'अभी उपलब्ध नहीं' },
-            ]
-          : [
-              { action: 'accept', title: "I'm available" },
-              { action: 'decline', title: 'Not available' },
-            ],
+        actions: isNonBloodRequest
+          ? []
+          : data.language === 'hi'
+            ? [
+                { action: 'accept', title: 'मैं उपलब्ध हूँ' },
+                { action: 'decline', title: 'अभी उपलब्ध नहीं' },
+              ]
+            : [
+                { action: 'accept', title: "I'm available" },
+                { action: 'decline', title: 'Not available' },
+              ],
       };
       await registration.showNotification(data.title || 'RaktSetu', options);
-      playEmergencyChime();
-      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        navigator.vibrate([300, 100, 300, 100, 300]);
+      if (data.type !== 'otp_verification') {
+        playEmergencyChime();
+        if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+          navigator.vibrate([300, 100, 300, 100, 300]);
+        }
       }
     }).then((stop) => { if (active) unsubscribe = stop; else stop(); }).catch((error) => {
       console.warn('[Push] Foreground listener unavailable:', error);
     });
     return () => { active = false; unsubscribe?.(); };
   }, []);
+
   return null;
 }
