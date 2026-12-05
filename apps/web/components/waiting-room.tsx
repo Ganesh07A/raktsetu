@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLocale } from 'next-intl';
+import { useRouter } from '../src/routing';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@repo/ui/card';
 import { Badge } from '@repo/ui/badge';
 import { Button } from '@repo/ui/button';
@@ -39,6 +40,7 @@ export interface WaitingRoomProps {
 export function WaitingRoom({ requestId, requestCloseToken, requestViewToken, initialData }: WaitingRoomProps & { requestViewToken?: string | null }) {
   const locale = useLocale();
   const isHi = locale === 'hi';
+  const router = useRouter();
   const searchParams = useSearchParams();
   const isCertificateVerification = searchParams?.get('verify') === 'certificate';
 
@@ -182,6 +184,7 @@ export function WaitingRoom({ requestId, requestCloseToken, requestViewToken, in
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Unable to close this search.');
       setRequest((current) => current ? { ...current, status: 'cancelled', fulfillmentSource: null } : current);
+      router.push('/');
     } catch (error) {
       setCloseError(error instanceof Error ? error.message : 'Unable to close this search.');
     } finally {
