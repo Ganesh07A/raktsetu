@@ -161,15 +161,24 @@ export function WaitingRoom({ requestId, requestCloseToken, requestViewToken, in
       : null);
 
   const handleCloseSearch = async () => {
-    if (!effectiveCloseToken || closing || isRequestFulfilled || isClosed) return;
+    if (!effectiveCloseToken || closing || isClosed) return;
     setClosing(true);
     setCloseError(null);
     try {
-      const response = await fetch(`${API_BASE}/api/v1/requests/${encodeURIComponent(requestId)}/close`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ requestCloseToken: effectiveCloseToken }),
-      });
+      const response = isRequestFulfilled
+        ? await fetch(`${API_BASE}/api/v1/requests/${encodeURIComponent(requestId)}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              status: 'cancelled',
+              requestCloseToken: effectiveCloseToken,
+            }),
+          })
+        : await fetch(`${API_BASE}/api/v1/requests/${encodeURIComponent(requestId)}/close`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ requestCloseToken: effectiveCloseToken }),
+          });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Unable to close this search.');
       setRequest((current) => current ? { ...current, status: 'cancelled', fulfillmentSource: null } : current);
@@ -573,10 +582,10 @@ export function WaitingRoom({ requestId, requestCloseToken, requestViewToken, in
         </Card>
       )}
 
-      {!isRequestFulfilled && !isClosed && effectiveCloseToken && (
+      {!isClosed && effectiveCloseToken && (
         <div className="space-y-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
           <div className="flex flex-col sm:flex-row gap-2.5">
-            {hasAcceptedDonors && (
+            {hasAcceptedDonors && !isRequestFulfilled && (
               <Button
                 type="button"
                 className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
