@@ -270,4 +270,44 @@ describe('Donor Routes (/api/v1/donors)', () => {
       expect(donor?.isAvailable).toBe(false);
     });
   });
+
+  describe('Permanent Account Deletion (DELETE /profile/:id)', () => {
+    it('rejects unauthorized delete requests with 401', async () => {
+      const res = await app.request('/api/v1/donors/profile/donor-rahul-a-pos', {
+        method: 'DELETE',
+      });
+      expect(res.status).toBe(401);
+    });
+
+    it('permanently deletes donor profile and all associated data', async () => {
+      const regRes = await app.request('/api/v1/donors/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Delete Test Donor',
+          phone: '+919811223344',
+          bloodGroup: 'O+',
+          latitude: 28.5672,
+          longitude: 77.21,
+          state: 'Delhi',
+          district: 'South Delhi',
+        }),
+      });
+      expect(regRes.status).toBe(201);
+      const regJson = (await regRes.json()) as { donor: { id: string }; token: string };
+      const donorId = regJson.donor.id;
+
+      const delRes = await app.request(`/api/v1/donors/profile/${donorId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${regJson.token}` },
+      });
+      expect(delRes.status).toBe(200);
+      expect(mockStore.getDonorById(donorId)).toBeUndefined();
+
+      const getRes = await app.request(`/api/v1/donors/profile/${donorId}`, {
+        headers: { Authorization: `Bearer ${regJson.token}` },
+      });
+      expect(getRes.status).toBe(404);
+    });
+  });
 });
