@@ -215,6 +215,7 @@ export const createBloodRequestSchema = z.object({
   requesterPhone: phoneSchema.optional(),
   requesterName: z.string().trim().optional(),
   verificationTicket: z.string().optional(),
+  forceDonorCascade: z.boolean().optional().default(false),
 });
 
 export const authOtpSendSchema = z.object({

@@ -607,6 +607,7 @@ export function RequestWizard() {
         state: selectedState,
         district: selectedDistrict,
         searchRadiusKm: searchRadiusKmPreset,
+        forceDonorCascade: true,
       };
 
       const response = await fetch(`${API_BASE}/api/v1/requests`, {

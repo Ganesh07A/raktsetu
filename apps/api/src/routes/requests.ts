@@ -85,6 +85,7 @@ requestRoutes.post('/', requestCreationRateLimiter, async (c) => {
     searchRadiusKm = 10,
     requesterPhone,
     requesterName,
+    forceDonorCascade = false,
   } = validData;
 
   // Phone verification requirement (C-02)
@@ -135,6 +136,8 @@ requestRoutes.post('/', requestCreationRateLimiter, async (c) => {
   });
 
   const bankFound = Boolean(matchedBank);
+  const shouldCascadeToDonors = !bankFound || Boolean(forceDonorCascade);
+  const createdAtMs = Date.now();
 
   const newRequest: BloodRequest = {
     id: requestId,
@@ -151,8 +154,8 @@ requestRoutes.post('/', requestCreationRateLimiter, async (c) => {
     state: state ?? null,
     district: district ?? null,
     searchRadiusKm: radiusKm,
-    status: bankFound ? 'bank_found' : 'donors_notified',
-    fulfillmentSource: bankFound ? 'blood_bank' : null,
+    status: shouldCascadeToDonors ? 'donors_notified' : 'bank_found',
+    fulfillmentSource: shouldCascadeToDonors ? null : 'blood_bank',
     matchedBankId: matchedBank ? matchedBank.id : null,
     matchedBankName: matchedBank ? matchedBank.name : null,
     matchedBankPhone: matchedBank ? matchedBank.phone : null,
@@ -160,8 +163,8 @@ requestRoutes.post('/', requestCreationRateLimiter, async (c) => {
     matchedBankDistanceKm: matchedBank ? matchedBank.distanceKm : null,
     matchedBankProvenance: matchedBank ? (matchedBank.source || 'eraktkosh') : null,
     matchedBankVerificationStatus: matchedBank ? 'source_reported' : null,
-    createdAt: new Date().toISOString(),
-    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    createdAt: new Date(createdAtMs).toISOString(),
+    expiresAt: new Date(createdAtMs + 3 * 60 * 60 * 1000).toISOString(),
   };
 
   // Durable request persistence must succeed before any notification fanout (C-02)
@@ -185,8 +188,8 @@ requestRoutes.post('/', requestCreationRateLimiter, async (c) => {
     50
   );
 
-  // Stage 2 Fallback: If no bank found with stock, cascade to eligible donors
-  if (!bankFound) {
+  // Stage 2: Cascade to eligible donors when no bank stock is found or forceDonorCascade is enabled
+  if (shouldCascadeToDonors) {
     const matchedDonors = await donorMatcher.findCompatibleDonors({
       recipientBloodGroup: bloodGroupNeeded as BloodGroup,
       componentType: componentType as ComponentType,

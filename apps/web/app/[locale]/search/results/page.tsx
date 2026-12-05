@@ -197,6 +197,7 @@ export default function SearchResultsPage() {
           ...(state ? { state } : {}),
           ...(district ? { district } : {}),
           emergencyType: 'surgery',
+          forceDonorCascade: true,
         }),
       });
 

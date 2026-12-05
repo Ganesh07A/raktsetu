@@ -228,6 +228,7 @@ export interface CreateBloodRequestInput {
   searchRadiusKm?: RadiusPreset;
   requesterPhone?: string;
   requesterName?: string;
+  forceDonorCascade?: boolean;
 }
 
 export interface ApiResponse<T> {
