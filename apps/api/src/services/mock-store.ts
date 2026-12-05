@@ -7,10 +7,12 @@ import type {
   BloodGroup,
   NotificationStatus,
   RequestStatus,
+  BloodCamp,
 } from '@repo/shared';
 import {
   SEED_BLOOD_BANKS,
   SEED_DONORS,
+  SEED_BLOOD_CAMPS,
   type SeedBloodBank,
   type SeedDonor,
 } from '@repo/db';
@@ -34,6 +36,7 @@ export class MockDataStore {
   private notifications: Map<string, StoredDonorNotification[]> = new Map();
   private pushSubscriptions = new Map<string, Set<string>>();
   private outboundPush: OutboundPushMessage[] = [];
+  private bloodCamps: BloodCamp[] = [];
 
   constructor() {
     this.reset();
@@ -372,6 +375,19 @@ export class MockDataStore {
     }
 
     return accepted;
+  }
+
+  public getBloodCamps(): BloodCamp[] {
+    if (this.bloodCamps.length === 0) {
+      this.bloodCamps = SEED_BLOOD_CAMPS.map((c) => ({ ...c, createdAt: new Date().toISOString() }));
+    }
+    return this.bloodCamps;
+  }
+
+  public addBloodCamp(camp: BloodCamp): BloodCamp {
+    const list = this.getBloodCamps();
+    list.unshift(camp);
+    return camp;
   }
 }
 

@@ -286,6 +286,78 @@ export class PushNotificationService {
       return false;
     }
   }
+
+  async sendCampReminder(params: {
+    tokens: string[];
+    campId: string;
+    campName: string;
+    campDate: string;
+    startTime: string;
+    address: string;
+    language?: 'en' | 'hi';
+  }): Promise<{ success: boolean; mode: 'live' | 'mock' | 'disabled' }> {
+    const validTokens = [...new Set(params.tokens)].filter(Boolean);
+    if (validTokens.length === 0) {
+      return { success: false, mode: 'disabled' };
+    }
+
+    const title =
+      params.language === 'hi'
+        ? `रक्तदान शिविर अनुस्मारक: ${params.campName}`
+        : `Blood Camp Reminder: ${params.campName}`;
+    const body =
+      params.language === 'hi'
+        ? `${params.campDate} (${params.startTime}) • ${params.address}`
+        : `${params.campDate} at ${params.startTime} • ${params.address}`;
+
+    if (process.env.MOCK_SERVICES === 'true' || process.env.NODE_ENV === 'test') {
+      mockStore.recordOutboundPush({
+        id: `mock-camp-${Date.now()}`,
+        requestId: params.campId,
+        title,
+        body,
+        recipientCount: validTokens.length,
+        timestamp: new Date().toISOString(),
+      });
+      return { success: true, mode: 'mock' };
+    }
+
+    const messaging = getMessagingClient();
+    if (!messaging) {
+      return { success: false, mode: 'disabled' };
+    }
+
+    try {
+      const messages: Message[] = validTokens.map((token) => ({
+        token,
+        notification: { title, body },
+        data: {
+          type: 'camp_reminder',
+          campId: params.campId,
+          title,
+          body,
+          responsePath: `/${params.language || 'en'}/camps`,
+          tag: `raktsetu-camp-${params.campId}`,
+        },
+        webpush: {
+          headers: { TTL: '3600', Urgency: 'normal' },
+          notification: {
+            title,
+            body,
+            icon: '/icons/icon-192x192.png',
+            badge: '/icons/icon-192x192.png',
+            tag: `raktsetu-camp-${params.campId}`,
+            data: { responsePath: `/${params.language || 'en'}/camps` },
+          },
+        },
+      }));
+      await messaging.sendEach(messages);
+      return { success: true, mode: 'live' };
+    } catch (err) {
+      console.warn('[@repo/api] Error dispatching camp reminder push:', err);
+      return { success: false, mode: 'disabled' };
+    }
+  }
 }
 
 export const pushNotificationService = new PushNotificationService();

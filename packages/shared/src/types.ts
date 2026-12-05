@@ -236,3 +236,26 @@ export interface ApiResponse<T> {
   error?: string;
   message?: string;
 }
+
+export interface BloodCamp {
+  id: string;
+  name: string;
+  organizerName: string;
+  organizerType: 'govt' | 'red_cross' | 'ngo' | 'college' | 'corporate';
+  occasion?: string | null;
+  campDate: string; // YYYY-MM-DD
+  startTime: string; // e.g., "09:00 AM"
+  endTime: string; // e.g., "05:00 PM"
+  address: string;
+  city: string;
+  district: string;
+  state: string;
+  latitude: number;
+  longitude: number;
+  partnerBloodBank?: string | null;
+  contactPhone?: string | null;
+  imageUrl?: string | null;
+  isVerified: boolean;
+  distanceKm?: number | null;
+  createdAt?: Date | string;
+}

@@ -7,6 +7,7 @@ import { requestRoutes } from './routes/requests';
 import { pushRoutes } from './routes/push';
 import { authRoutes } from './routes/auth';
 import { telegramRoutes } from './routes/telegram';
+import { campRoutes } from './routes/camps';
 import { healthRoutes, readyRoutes } from './routes/health';
 import { logConfigProblems } from './lib/config';
 import { notificationOutbox } from './services/notification-outbox';
@@ -82,6 +83,7 @@ app.route('/api/v1/requests', requestRoutes);
 app.route('/api/v1/push', pushRoutes);
 app.route('/api/v1/auth', authRoutes);
 app.route('/api/v1/telegram', telegramRoutes);
+app.route('/api/v1/camps', campRoutes);
 
 const port = Number(process.env.PORT || process.env.API_PORT || 3002);
 
