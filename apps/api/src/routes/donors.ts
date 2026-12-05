@@ -9,7 +9,23 @@ import {
   type ComponentType,
   type DonorProfile,
 } from '@repo/shared';
-import { db, users, donorProfiles, donorNotifications, bloodRequests, eq, or, and, desc } from '@repo/db';
+import {
+  db,
+  users,
+  donorProfiles,
+  donorNotifications,
+  donorPushSubscriptions,
+  donorTelegramSubscriptions,
+  telegramLinkTokens,
+  telegramNotifications,
+  bloodRequests,
+  eq,
+  or,
+  and,
+  desc,
+  gt,
+  sql,
+} from '@repo/db';
 import { mockStore } from '../services/mock-store';
 import { donorMatcher } from '../services/donor-matcher';
 import {
@@ -396,7 +412,8 @@ donorRoutes.get('/profile/:id', async (c) => {
         .where(and(
           eq(donorNotifications.donorId, id),
           or(eq(donorNotifications.status, 'pending'), eq(donorNotifications.status, 'sent')),
-          eq(bloodRequests.status, 'donors_notified')
+          eq(bloodRequests.status, 'donors_notified'),
+          or(sql`${bloodRequests.expiresAt} IS NULL`, gt(bloodRequests.expiresAt, new Date()))
         ))
         .orderBy(desc(donorNotifications.sentAt));
 
@@ -479,6 +496,7 @@ donorRoutes.get('/profile/:id', async (c) => {
   const pendingRequests = mockStore.getNotificationsForDonor(id)
     .filter((notification) => notification.status === 'pending' || notification.status === 'sent')
     .flatMap((notification) => {
+      mockStore.expireRequestIfNeeded(notification.requestId);
       const request = mockStore.getRequest(notification.requestId);
       if (!request || request.status !== 'donors_notified') return [];
       return [{
@@ -551,4 +569,66 @@ donorRoutes.patch('/profile/:id/availability', async (c) => {
   }
 
   return c.json({ success: true, isAvailable: body.isAvailable });
+});
+
+// DELETE /api/v1/donors/profile/:id — permanently delete donor account & all associated data
+donorRoutes.delete('/profile/:id', async (c) => {
+  const { id } = c.req.param();
+  const authorization = c.req.header('Authorization') || '';
+  const sessionToken = authorization.startsWith('Bearer ') ? authorization.slice(7) : '';
+  const session = verifyDonorSessionToken(sessionToken);
+
+  if (!session || session.donorId !== id) {
+    return c.json({ error: 'A valid donor session for this profile is required' }, 401);
+  }
+
+  if (isLiveDb()) {
+    try {
+      const deleted = await db.transaction(async (tx) => {
+        const existing = await tx
+          .select({ id: donorProfiles.id, userId: donorProfiles.userId })
+          .from(donorProfiles)
+          .where(eq(donorProfiles.id, id))
+          .limit(1);
+
+        if (!existing[0]) return false;
+
+        await tx.delete(donorPushSubscriptions).where(eq(donorPushSubscriptions.donorId, id));
+        await tx.delete(donorNotifications).where(eq(donorNotifications.donorId, id));
+        await tx.delete(telegramNotifications).where(eq(telegramNotifications.donorId, id));
+        await tx.delete(telegramLinkTokens).where(eq(telegramLinkTokens.donorId, id));
+        await tx.delete(donorTelegramSubscriptions).where(eq(donorTelegramSubscriptions.donorId, id));
+        await tx.delete(donorProfiles).where(eq(donorProfiles.id, id));
+
+        if (existing[0].userId) {
+          await tx.delete(users).where(eq(users.id, existing[0].userId));
+        }
+        return true;
+      });
+
+      if (!deleted) {
+        return c.json({ error: 'Donor not found' }, 404);
+      }
+
+      return c.json({ success: true, message: 'Donor account and all associated data permanently deleted.' });
+    } catch (error) {
+      console.error('[@repo/api] Failed to permanently delete donor account:', error);
+      return c.json({ error: 'Unable to delete donor account' }, 500);
+    }
+  }
+
+  const deleted = mockStore.deleteDonor(id);
+  if (!deleted) {
+    return c.json({ error: 'Donor not found' }, 404);
+  }
+
+  // Clean up any in-memory Telegram subscription for this donor
+  try {
+    const { telegramStore } = await import('../services/telegram/telegram-store');
+    await telegramStore.unlinkSubscription(id);
+  } catch {
+    // Ignore if telegramStore has no link for this donor
+  }
+
+  return c.json({ success: true, message: 'Donor account and all associated data permanently deleted.' });
 });

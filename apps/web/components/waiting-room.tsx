@@ -1,7 +1,9 @@
 'use client';
 
 import * as React from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useLocale } from 'next-intl';
+import { useRouter } from '../src/routing';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@repo/ui/card';
 import { Badge } from '@repo/ui/badge';
 import { Button } from '@repo/ui/button';
@@ -16,6 +18,8 @@ import {
   Loader2,
   Building2,
   PlusCircle,
+  ShieldCheck,
+  MapPin,
 } from 'lucide-react';
 import type { BloodRequest, AcceptedDonorContact, DonorNotificationSummary } from '@repo/shared';
 
@@ -36,6 +40,9 @@ export interface WaitingRoomProps {
 export function WaitingRoom({ requestId, requestCloseToken, requestViewToken, initialData }: WaitingRoomProps & { requestViewToken?: string | null }) {
   const locale = useLocale();
   const isHi = locale === 'hi';
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const isCertificateVerification = searchParams?.get('verify') === 'certificate';
 
   const [request, setRequest] = React.useState<BloodRequest | null>(initialData?.request || null);
   const [notifications, setNotifications] = React.useState<WaitingRoomNotification[]>(initialData?.notifications || []);
@@ -134,11 +141,16 @@ export function WaitingRoom({ requestId, requestCloseToken, requestViewToken, in
     prevDonorsCountRef.current = acceptedDonors.length;
   }, [acceptedDonors.length]);
 
-  const isFulfilled = request?.status === 'fulfilled' || acceptedDonors.length > 0;
+  const isRequestFulfilled = request?.status === 'fulfilled';
+  const hasAcceptedDonors = acceptedDonors.length > 0;
+  const isFulfilled = isRequestFulfilled || hasAcceptedDonors;
+  const isCertificateVerified =
+    isCertificateVerification && request?.status === 'fulfilled' && acceptedDonors.length === 0;
   const hasBankStock = request?.status === 'bank_found';
   const isCancelled = request?.status === 'cancelled';
   const isExpired = request?.status === 'expired';
   const isClosed = isCancelled || isExpired;
+  const showMatchedBankCard = Boolean(request?.matchedBankName) && !isClosed && !isCertificateVerified;
   const pushSent = notifications.some((item) =>
     ['sent', 'delivered', 'read', 'accepted'].includes(item.status)
   );
@@ -151,20 +163,58 @@ export function WaitingRoom({ requestId, requestCloseToken, requestViewToken, in
       : null);
 
   const handleCloseSearch = async () => {
-    if (!effectiveCloseToken || closing || isFulfilled || isClosed) return;
+    if (!effectiveCloseToken || closing || isClosed) return;
     setClosing(true);
     setCloseError(null);
     try {
-      const response = await fetch(`${API_BASE}/api/v1/requests/${encodeURIComponent(requestId)}/close`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ requestCloseToken: effectiveCloseToken }),
-      });
+      const response = isRequestFulfilled
+        ? await fetch(`${API_BASE}/api/v1/requests/${encodeURIComponent(requestId)}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              status: 'cancelled',
+              requestCloseToken: effectiveCloseToken,
+            }),
+          })
+        : await fetch(`${API_BASE}/api/v1/requests/${encodeURIComponent(requestId)}/close`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ requestCloseToken: effectiveCloseToken }),
+          });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Unable to close this search.');
       setRequest((current) => current ? { ...current, status: 'cancelled', fulfillmentSource: null } : current);
+      router.push('/');
     } catch (error) {
       setCloseError(error instanceof Error ? error.message : 'Unable to close this search.');
+    } finally {
+      setClosing(false);
+    }
+  };
+
+  const handleMarkFulfilled = async () => {
+    if (!effectiveCloseToken || closing || isRequestFulfilled || isClosed) return;
+    setClosing(true);
+    setCloseError(null);
+    try {
+      const response = await fetch(`${API_BASE}/api/v1/requests/${encodeURIComponent(requestId)}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          status: 'fulfilled',
+          fulfillmentSource: hasAcceptedDonors ? 'donor' : 'blood_bank',
+          requestCloseToken: effectiveCloseToken,
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Unable to mark request as fulfilled.');
+      setRequest((current) =>
+        current
+          ? { ...current, status: 'fulfilled', fulfillmentSource: hasAcceptedDonors ? 'donor' : 'blood_bank' }
+          : current
+      );
+    } catch (error) {
+      setCloseError(error instanceof Error ? error.message : 'Unable to mark request as fulfilled.');
     } finally {
       setClosing(false);
     }
@@ -266,71 +316,98 @@ export function WaitingRoom({ requestId, requestCloseToken, requestViewToken, in
   return (
     <div className="mx-auto max-w-3xl space-y-5 p-4 sm:p-6">
       {acceptedDonors.length > 0 && (
-        <section className="space-y-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/90 p-5 shadow-lg animate-in fade-in duration-300">
-          <div className="flex items-center gap-2">
-            <span className="flex h-3 w-3 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-            </span>
-            <HeartHandshake className="h-6 w-6 text-emerald-700" />
-            <h2 className="text-lg font-black text-emerald-950">
-              {isHi ? '🎉 रक्तदाता मिल गया! दाता ने आपका अनुरोध स्वीकार किया है:' : '🎉 Life Saver Found! A donor accepted your request:'}
-            </h2>
+        <section className="space-y-3 rounded-2xl border border-slate-200 border-l-4 border-l-emerald-500 bg-white p-5 shadow-xs animate-in fade-in duration-300">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <HeartHandshake className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                  {isHi ? 'रक्तदाता ने अनुरोध स्वीकार किया' : 'Donor Response Received'}
+                </h2>
+                <p className="text-xs text-slate-500">
+                  {isHi ? 'संपर्क विवरण नीचे उपलब्ध हैं' : 'Contact details unlocked below'}
+                </p>
+              </div>
+            </div>
+            <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+              {acceptedDonors.length} {isHi ? 'उपलब्ध' : 'accepted'}
+            </Badge>
           </div>
           {acceptedDonors.map((donor) => {
             const cleanPhone = donor.phone.replace(/[^0-9]/g, '');
             return (
-              <Card key={donor.donorId} className="border-emerald-300 bg-white shadow-sm">
-                <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <p className="text-base font-black text-slate-900">{donor.name}</p>
-                      <Badge variant="success" className="font-bold text-xs">{donor.bloodGroup}</Badge>
-                    </div>
-                    <p className="text-xs text-slate-600 font-medium">
+              <div
+                key={donor.donorId}
+                className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm sm:text-base font-bold text-slate-900">{donor.name}</p>
+                    <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700 font-bold text-xs">
+                      {donor.bloodGroup}
+                    </Badge>
+                  </div>
+                  <p className="flex items-center gap-1.5 text-xs text-slate-600 font-medium">
+                    <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                    <span>
                       {donor.distanceKm !== null && donor.distanceKm !== undefined
-                        ? `📍 ${donor.distanceKm.toFixed(1)} km away from patient`
+                        ? `${donor.distanceKm.toFixed(1)} km away from patient`
                         : (isHi ? 'दूरी उपलब्ध नहीं' : 'Distance unavailable')}
-                    </p>
-                    <p className="text-sm font-black text-emerald-800 font-mono tracking-wide">{donor.phone}</p>
-                  </div>
-                  <div className="flex flex-col sm:flex-row gap-2">
+                    </span>
+                  </p>
+                  <p className="text-sm font-semibold text-slate-800 font-mono tracking-wide">{donor.phone}</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={`tel:${donor.phone}`}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-slate-800 transition"
+                  >
+                    <PhoneCall className="h-4 w-4" />
+                    {isHi ? 'कॉल करें' : 'Call Donor'}
+                  </a>
+                  {cleanPhone && (
                     <a
-                      href={`tel:${donor.phone}`}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-black text-white hover:bg-emerald-700 shadow transition"
+                      href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+                        isHi
+                          ? 'नमस्ते, RaktSetu पर रक्त दान अनुरोध स्वीकार करने के लिए धन्यवाद।'
+                          : 'Hello, thank you for accepting our blood donation request on RaktSetu.'
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
                     >
-                      <PhoneCall className="h-4 w-4" />
-                      {isHi ? 'रक्तदाता को कॉल करें' : 'Call Donor Now'}
+                      WhatsApp
                     </a>
-                    {cleanPhone && (
-                      <a
-                        href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-                          isHi
-                            ? 'नमस्ते, RaktSetu पर रक्त दान अनुरोध स्वीकार करने के लिए धन्यवाद।'
-                            : 'Hello, thank you for accepting our blood donation request on RaktSetu.'
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-3 text-sm font-bold text-white hover:bg-green-700 shadow transition"
-                      >
-                        WhatsApp
-                      </a>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+                  )}
+                </div>
+              </div>
             );
           })}
         </section>
       )}
-      {/* Verified Blood Bank Found Card (H-02) */}
-      {hasBankStock && request.matchedBankName && (
+      {/* Matched Blood Bank Card (Primary or Fallback) */}
+      {showMatchedBankCard && request.matchedBankName && (
         <section className="space-y-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/90 p-5 shadow-lg animate-in fade-in duration-300">
-          <div className="flex items-center gap-2">
-            <Building2 className="h-6 w-6 text-emerald-700" />
-            <h2 className="text-lg font-black text-emerald-950">
-              {isHi ? '🏥 निकटतम ब्लड बैंक में स्टॉक उपलब्ध:' : '🏥 Blood Bank Stock Available:'}
-            </h2>
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Building2 className="h-6 w-6 text-emerald-700" />
+              <h2 className="text-lg font-black text-emerald-950">
+                {hasBankStock
+                  ? (isHi ? '🏥 निकटतम ब्लड बैंक में स्टॉक उपलब्ध:' : '🏥 Blood Bank Stock Available:')
+                  : request.status === 'donors_notified'
+                    ? (isHi ? '🏥 वैकल्पिक ब्लड बैंक (रक्तदाताओं को अलर्ट जारी):' : '🏥 Matched Blood Bank Fallback (Donor Alerts Active):')
+                    : (isHi ? '🏥 संदर्भित ब्लड बैंक:' : '🏥 Matched Blood Bank:')}
+              </h2>
+            </div>
+            {request.status === 'donors_notified' && (
+              <p className="text-xs font-medium text-emerald-900">
+                {isHi
+                  ? 'पास के रक्तदाताओं को अलर्ट भेजे गए हैं। इस बीच आप वैकल्पिक सहायता के लिए नीचे दिए गए ब्लड बैंक से भी संपर्क कर सकते हैं।'
+                  : 'Nearby donors have been alerted. In parallel, you can contact this matched blood bank directly as a fallback.'}
+              </p>
+            )}
           </div>
           <Card className="border-emerald-300 bg-white shadow-sm">
             <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
@@ -373,79 +450,174 @@ export function WaitingRoom({ requestId, requestCloseToken, requestViewToken, in
         </section>
       )}
 
-      <Card className={isFulfilled ? 'border-emerald-300 bg-emerald-50/50' : isClosed ? 'border-slate-300 bg-slate-50' : 'border-red-200'}>
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between gap-3">
-            <Badge variant={isFulfilled || hasBankStock ? 'success' : isClosed ? 'secondary' : 'outline'}>
-              {hasBankStock
-                ? (isHi ? 'ब्लड बैंक स्टॉक उपलब्ध' : 'Blood bank stock found')
-                : isFulfilled
-                  ? (isHi ? 'दाता ने अनुरोध स्वीकार किया' : 'Donor accepted')
-                  : isCancelled
-                  ? (isHi ? 'अनुरोध रद्द' : 'Search cancelled')
-                  : isExpired
-                  ? (isHi ? 'अनुरोध समाप्त' : 'Request expired')
-                  : (isHi ? 'प्रतिक्रिया की प्रतीक्षा' : 'Waiting for responses')}
-            </Badge>
-            <span className="text-[11px] text-slate-500 font-mono">#{requestId}</span>
-          </div>
-          <CardTitle className="pt-2 text-xl">{request.patientName} · {request.bloodGroupNeeded}</CardTitle>
-          <CardDescription>
-            {request.hospitalName} · {request.unitsNeeded} {isHi ? 'यूनिट' : 'unit(s)'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {hasBankStock ? (
-            <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-white p-3 text-sm text-emerald-900">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
-              <p>{isHi ? 'चुने गए दायरे में ब्लड बैंक स्टॉक मिला। इसलिए रक्तदाता पुश अलर्ट भेजने की आवश्यकता नहीं पड़ी।' : 'Blood bank stock was found for this request, so no donor push alerts were needed.'}</p>
+      {isCertificateVerified ? (
+        <Card className="border-2 border-emerald-500 bg-emerald-50/70 shadow-md">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between gap-3">
+              <Badge variant="success" className="gap-1 font-bold">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>{isHi ? 'सत्यापित प्रमाणपत्र' : 'Verified Certificate'}</span>
+              </Badge>
+              <span className="text-[11px] text-slate-500 font-mono">#{requestId}</span>
             </div>
-          ) : isFulfilled ? (
-            <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-white p-3 text-sm text-emerald-900">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
-              <p>{isHi ? 'एक या अधिक रक्तदाताओं ने अनुरोध स्वीकार किया है। नीचे उनके संपर्क विवरण उपलब्ध हैं।' : 'One or more registered donors accepted this request. Their contact details are shown below.'}</p>
+            <CardTitle className="pt-2 text-xl text-emerald-950">
+              {isHi ? 'प्रमाणपत्र सत्यापित — रक्तदान अनुरोध पूर्ण' : 'Certificate Verified — Donation Request Fulfilled'}
+            </CardTitle>
+            <CardDescription className="text-emerald-900/80">
+              {isHi
+                ? 'यह रक्तखोज प्रशंसा प्रमाणपत्र एक पूर्ण हो चुके आपातकालीन रक्त अनुरोध से जुड़ा है।'
+                : 'This RaktKhoj Certificate of Appreciation corresponds to a fulfilled emergency blood request.'}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-emerald-200 bg-white p-4 sm:grid-cols-2">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  {isHi ? 'आवश्यक रक्त समूह' : 'Blood Group'}
+                </p>
+                <p className="mt-0.5 text-base font-black text-red-700">{request.bloodGroupNeeded}</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  {isHi ? 'यूनिट' : 'Units'}
+                </p>
+                <p className="mt-0.5 text-base font-bold text-slate-900">
+                  {request.unitsNeeded} {isHi ? 'यूनिट' : 'unit(s)'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  {isHi ? 'अस्पताल' : 'Hospital'}
+                </p>
+                <p className="mt-0.5 text-sm font-semibold text-slate-900">{request.hospitalName}</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  {isHi ? 'स्थिति व दिनांक' : 'Status & Date'}
+                </p>
+                <p className="mt-0.5 text-sm font-semibold text-emerald-800">
+                  {isHi ? 'पूर्ण' : 'Fulfilled'}
+                  {(() => {
+                    const d = request.createdAt ? new Date(request.createdAt) : null;
+                    if (!d || Number.isNaN(d.getTime())) return '';
+                    return ` • ${d.toLocaleDateString('en-GB', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })}`;
+                  })()}
+                </p>
+              </div>
             </div>
-          ) : isCancelled ? (
-            <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700">
-              <XCircle className="mt-0.5 h-5 w-5 shrink-0" />
-              <p>{isHi ? 'यह खोज बंद कर दी गई है। अब इस अनुरोध के लिए नए अलर्ट नहीं भेजे जाएंगे।' : 'This search was cancelled by the requester. No further alerts will be sent for this request.'}</p>
+            <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-white p-3 text-xs text-emerald-900">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+              <p>
+                {isHi
+                  ? 'गोपनीयता सुरक्षा के लिए रोगी और रक्तदाता का व्यक्तिगत संपर्क विवरण सार्वजनिक सत्यापन में प्रदर्शित नहीं किया जाता।'
+                  : 'For privacy protection, personal patient and donor contact details are omitted from public certificate verification.'}
+              </p>
             </div>
-          ) : isExpired ? (
-            <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-              <Clock className="mt-0.5 h-5 w-5 shrink-0" />
-              <p>{isHi ? 'इस अनुरोध की समय-सीमा समाप्त हो चुकी है। कृपया नया आपातकालीन अनुरोध बनाएं।' : 'This emergency request has expired. Please create a new request or call emergency helplines.'}</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className={isFulfilled ? 'border-slate-200 bg-white' : isClosed ? 'border-slate-200 bg-slate-50' : 'border-red-200'}>
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between gap-3">
+              <Badge variant={isFulfilled || hasBankStock ? 'success' : isClosed ? 'secondary' : 'outline'}>
+                {hasBankStock
+                  ? (isHi ? 'ब्लड बैंक स्टॉक उपलब्ध' : 'Blood bank stock found')
+                  : isRequestFulfilled
+                    ? (isHi ? 'अनुरोध पूर्ण हुआ' : 'Request fulfilled')
+                    : hasAcceptedDonors
+                      ? (isHi ? 'दाता ने अनुरोध स्वीकार किया' : 'Donor accepted')
+                      : isCancelled
+                        ? (isHi ? 'अनुरोध रद्द' : 'Search cancelled')
+                        : isExpired
+                          ? (isHi ? 'अनुरोध समाप्त' : 'Request expired')
+                          : (isHi ? 'प्रतिक्रिया की प्रतीक्षा' : 'Waiting for responses')}
+              </Badge>
+              <span className="text-[11px] text-slate-500 font-mono">#{requestId}</span>
             </div>
-          ) : pushSent ? (
-            <div className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
-              <Clock className="mt-0.5 h-5 w-5 shrink-0" />
-              <p>{isHi ? 'आपके क्षेत्र के योग्य और सूचना-सक्षम रक्तदाताओं को अलर्ट भेजे गए हैं। हम उनके उत्तर की प्रतीक्षा कर रहे हैं।' : 'Push notifications have been sent to eligible nearby donors who enabled alerts. We are waiting for their responses.'}</p>
-            </div>
-          ) : allFailed ? (
-            <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
-              <p>{isHi ? 'अलर्ट डिलीवर नहीं हो सके। कृपया बाद में पुनः प्रयास करें या अस्पताल से संपर्क करें।' : 'The push alerts could not be delivered. Please try again later or contact the blood bank directly.'}</p>
-            </div>
-          ) : (
-            <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-              <Clock className="mt-0.5 h-5 w-5 shrink-0" />
-              <p>{isHi ? 'इस क्षेत्र में सक्रिय सूचना-सदस्यता वाले संगत रक्तदाता नहीं मिले।' : 'No compatible nearby donors with an active push subscription were found for this request.'}</p>
-            </div>
-          )}
-          {loadError && <p role="alert" className="text-xs text-red-700">{loadError}</p>}
-        </CardContent>
-      </Card>
+            <CardTitle className="pt-2 text-xl">{request.patientName} · {request.bloodGroupNeeded}</CardTitle>
+            <CardDescription>
+              {request.hospitalName} · {request.unitsNeeded} {isHi ? 'यूनिट' : 'unit(s)'}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {hasBankStock ? (
+              <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-white p-3 text-sm text-emerald-900">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
+                <p>{isHi ? 'चुने गए दायरे में ब्लड बैंक स्टॉक मिला। इसलिए रक्तदाता पुश अलर्ट भेजने की आवश्यकता नहीं पड़ी।' : 'Blood bank stock was found for this request, so no donor push alerts were needed.'}</p>
+              </div>
+            ) : isFulfilled ? (
+              <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-white p-3 text-sm text-emerald-900">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
+                <p>{isHi ? 'एक या अधिक रक्तदाताओं ने अनुरोध स्वीकार किया है। नीचे उनके संपर्क विवरण उपलब्ध हैं।' : 'One or more registered donors accepted this request. Their contact details are shown below.'}</p>
+              </div>
+            ) : isCancelled ? (
+              <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700">
+                <XCircle className="mt-0.5 h-5 w-5 shrink-0" />
+                <p>{isHi ? 'यह खोज बंद कर दी गई है। अब इस अनुरोध के लिए नए अलर्ट नहीं भेजे जाएंगे।' : 'This search was cancelled by the requester. No further alerts will be sent for this request.'}</p>
+              </div>
+            ) : isExpired ? (
+              <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                <Clock className="mt-0.5 h-5 w-5 shrink-0" />
+                <p>{isHi ? 'इस अनुरोध की समय-सीमा समाप्त हो चुकी है। कृपया नया आपातकालीन अनुरोध बनाएं।' : 'This emergency request has expired. Please create a new request or call emergency helplines.'}</p>
+              </div>
+            ) : pushSent ? (
+              <div className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+                <Clock className="mt-0.5 h-5 w-5 shrink-0" />
+                <p>{isHi ? 'आपके क्षेत्र के योग्य और सूचना-सक्षम रक्तदाताओं को अलर्ट भेजे गए हैं। हम उनके उत्तर की प्रतीक्षा कर रहे हैं।' : 'Push notifications have been sent to eligible nearby donors who enabled alerts. We are waiting for their responses.'}</p>
+              </div>
+            ) : allFailed ? (
+              <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+                <p>{isHi ? 'अलर्ट डिलीवर नहीं हो सके। कृपया बाद में पुनः प्रयास करें या अस्पताल से संपर्क करें।' : 'The push alerts could not be delivered. Please try again later or contact the blood bank directly.'}</p>
+              </div>
+            ) : (
+              <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+                <Clock className="mt-0.5 h-5 w-5 shrink-0" />
+                <p>{isHi ? 'इस क्षेत्र में सक्रिय सूचना-सदस्यता वाले संगत रक्तदाता नहीं मिले।' : 'No compatible nearby donors with an active push subscription were found for this request.'}</p>
+              </div>
+            )}
+            {loadError && <p role="alert" className="text-xs text-red-700">{loadError}</p>}
+          </CardContent>
+        </Card>
+      )}
 
-      {!isFulfilled && !hasBankStock && !isClosed && effectiveCloseToken && (
-        <div className="space-y-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full border-slate-300"
-            disabled={closing}
-            onClick={handleCloseSearch}
-          >
-            {closing ? (isHi ? 'खोज बंद हो रही है…' : 'Closing search…') : (isHi ? 'मुझे रक्तदाता मिल गया — खोज बंद करें' : "I've found help — close search")}
-          </Button>
+      {!isClosed && effectiveCloseToken && (
+        <div className="space-y-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            {hasAcceptedDonors && !isRequestFulfilled && (
+              <Button
+                type="button"
+                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                disabled={closing}
+                onClick={handleMarkFulfilled}
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span>
+                  {closing
+                    ? (isHi ? 'अपडेट हो रहा है…' : 'Updating…')
+                    : (isHi ? 'दाता मिल गया — पूर्ण चिह्नित करें' : 'Donor Found — Mark Fulfilled')}
+                </span>
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1 border-slate-300 text-slate-700 hover:bg-slate-50"
+              disabled={closing}
+              onClick={handleCloseSearch}
+            >
+              <XCircle className="h-4 w-4" />
+              <span>
+                {closing
+                  ? (isHi ? 'खोज बंद हो रही है…' : 'Closing search…')
+                  : (isHi ? 'खोज बंद / रद्द करें' : 'Close / Cancel Search')}
+              </span>
+            </Button>
+          </div>
           {closeError && <p role="alert" className="text-xs text-red-700">{closeError}</p>}
         </div>
       )}

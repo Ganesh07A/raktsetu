@@ -2,9 +2,10 @@
 
 import * as React from 'react';
 import { useLocale } from 'next-intl';
-import { Link } from '../../../../src/routing';
+import { Link, useRouter } from '../../../../src/routing';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@repo/ui/card';
 import { Badge } from '@repo/ui/badge';
+import { Button } from '@repo/ui/button';
 import {
   Droplet,
   MapPin,
@@ -15,9 +16,12 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
+  Award,
+  Trash2,
 } from 'lucide-react';
 import { PushNotificationOptIn } from '../../../components/push-notification-opt-in';
 import { TelegramNotificationOptIn } from '../../../components/telegram-notification-opt-in';
+import { CertificateOfAppreciationModal } from '@/components/certificate-of-appreciation-modal';
 
 const API_BASE = typeof window !== 'undefined' ? '' : (process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3002');
 
@@ -55,6 +59,7 @@ type AcceptedRequest = {
   hospitalName: string;
   bloodGroupNeeded: string;
   unitsNeeded: number;
+  requestStatus?: string;
   requestCreatedAt: string;
   respondedAt: string | null;
 };
@@ -62,6 +67,7 @@ type AcceptedRequest = {
 export default function DonorDashboardPage() {
   const locale = useLocale();
   const isHi = locale === 'hi';
+  const router = useRouter();
 
   const [donorId, setDonorId] = React.useState<string | null>(null);
   const [profile, setProfile] = React.useState<DonorProfileView | null>(null);
@@ -73,6 +79,11 @@ export default function DonorDashboardPage() {
   const [updatingAvailability, setUpdatingAvailability] = React.useState(false);
   const [statusMessage, setStatusMessage] = React.useState<string | null>(null);
   const [profileError, setProfileError] = React.useState<string | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = React.useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = React.useState('');
+  const [deletingAccount, setDeletingAccount] = React.useState(false);
+  const [deleteError, setDeleteError] = React.useState<string | null>(null);
+  const [certificateRequest, setCertificateRequest] = React.useState<AcceptedRequest | null>(null);
 
   React.useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -378,24 +389,170 @@ export default function DonorDashboardPage() {
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
-              {acceptedRequests.map((item) => (
-                <div key={item.requestId} className="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center">
-                  <div>
-                    <p className="text-sm font-bold text-slate-900">{item.hospitalName}</p>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {isHi ? 'रोगी:' : 'Patient:'} {item.patientName} • {formatDate(item.respondedAt || item.requestCreatedAt)}
-                    </p>
+              {acceptedRequests.map((item) => {
+                const canViewCertificate =
+                  !item.requestStatus ||
+                  item.requestStatus === 'accepted' ||
+                  item.requestStatus === 'fulfilled';
+                return (
+                  <div key={item.requestId} className="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center">
+                    <div>
+                      <p className="text-sm font-bold text-slate-900">{item.hospitalName}</p>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {isHi ? 'रोगी:' : 'Patient:'} {item.patientName} • {formatDate(item.respondedAt || item.requestCreatedAt)}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="outline" className="border-red-200 bg-red-50 text-xs font-bold text-red-700">{item.bloodGroupNeeded}</Badge>
+                      <Badge variant="success" className="text-xs">{isHi ? 'अनुरोध स्वीकृत' : 'Request accepted'}</Badge>
+                      {canViewCertificate && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setCertificateRequest(item)}
+                          className="border-red-200 bg-white text-red-700 hover:bg-red-50 hover:text-red-800"
+                        >
+                          <Award className="h-3.5 w-3.5" />
+                          <span>{isHi ? 'प्रमाणपत्र देखें' : 'View Certificate'}</span>
+                        </Button>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="border-red-200 bg-red-50 text-xs font-bold text-red-700">{item.bloodGroupNeeded}</Badge>
-                    <Badge variant="success" className="text-xs">{isHi ? 'अनुरोध स्वीकृत' : 'Request accepted'}</Badge>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </CardContent>
       </Card>
+
+      <CertificateOfAppreciationModal
+        open={Boolean(certificateRequest)}
+        onOpenChange={(open) => {
+          if (!open) setCertificateRequest(null);
+        }}
+        donorName={profile.name || (isHi ? 'रक्तदाता' : 'Blood Donor')}
+        donorId={profile.id}
+        bloodGroup={profile.bloodGroup || certificateRequest?.bloodGroupNeeded || ''}
+        donationDate={certificateRequest?.respondedAt || certificateRequest?.requestCreatedAt}
+        requestId={certificateRequest?.requestId || ''}
+        hospitalName={certificateRequest?.hospitalName}
+      />
+
+      {/* Danger Zone: Permanent Account Deletion */}
+      <Card className="border border-red-200 bg-red-50/40">
+        <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-bold text-red-900">
+              {isHi ? 'खाता स्थायी रूप से हटाएं' : 'Delete Donor Account'}
+            </h3>
+            <p className="text-xs text-red-700/90 mt-0.5">
+              {isHi
+                ? 'आपकी प्रोफ़ाइल, FCM पुश टोकन, टेलीग्राम लिंक और सभी प्रतिक्रिया डेटा स्थायी रूप से हटा दिए जाएंगे।'
+                : 'Permanently removes your donor profile, push subscriptions, Telegram link, and all associated data.'}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setDeleteConfirmText('');
+              setDeleteError(null);
+              setShowDeleteModal(true);
+            }}
+            className="border-red-300 bg-white text-red-700 hover:bg-red-600 hover:text-white shrink-0"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>{isHi ? 'मेरा खाता हटाएं' : 'Delete My Account'}</span>
+          </Button>
+        </CardContent>
+      </Card>
+
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-full bg-red-100 text-red-600 shrink-0">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">
+                  {isHi ? 'क्या आप वाकई अपना खाता हटाना चाहते हैं?' : 'Permanently delete your account?'}
+                </h3>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  {isHi
+                    ? 'यह क्रिया पूर्ववत नहीं की जा सकती। आपका सारा रक्तदाता डेटा स्थायी रूप से हटा दिया जाएगा। पुष्टि करने के लिए नीचे DELETE लिखें।'
+                    : 'This action cannot be undone. All your donor profile data, notification history, FCM tokens, and Telegram link will be erased. Type DELETE below to confirm.'}
+                </p>
+              </div>
+            </div>
+
+            <input
+              type="text"
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              placeholder="DELETE"
+              className="w-full h-10 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500"
+            />
+
+            {deleteError && (
+              <p className="text-xs font-semibold text-red-600">{deleteError}</p>
+            )}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={deletingAccount}
+                onClick={() => setShowDeleteModal(false)}
+              >
+                {isHi ? 'रद्द करें' : 'Cancel'}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={deletingAccount || deleteConfirmText.trim().toUpperCase() !== 'DELETE'}
+                onClick={async () => {
+                  if (!donorId) return;
+                  setDeletingAccount(true);
+                  setDeleteError(null);
+                  try {
+                    const session = localStorage.getItem('raktkhoj_donor_token');
+                    const res = await fetch(`${API_BASE}/api/v1/donors/profile/${encodeURIComponent(donorId)}`, {
+                      method: 'DELETE',
+                      headers: session ? { Authorization: `Bearer ${session}` } : {},
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                      throw new Error(data.error || 'Failed to delete donor account.');
+                    }
+                    localStorage.removeItem('raktkhoj_donor_id');
+                    localStorage.removeItem('raktkhoj_donor_token');
+                    localStorage.removeItem('raktkhoj_fcm_token');
+                    setShowDeleteModal(false);
+                    router.push('/');
+                  } catch (err: unknown) {
+                    setDeleteError(err instanceof Error ? err.message : 'Unable to delete account.');
+                  } finally {
+                    setDeletingAccount(false);
+                  }
+                }}
+                className="bg-red-600 hover:bg-red-700 text-white"
+              >
+                {deletingAccount
+                  ? isHi
+                    ? 'हटाया जा रहा है...'
+                    : 'Deleting...'
+                  : isHi
+                    ? 'स्थायी रूप से हटाएं'
+                    : 'Confirm Permanent Delete'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

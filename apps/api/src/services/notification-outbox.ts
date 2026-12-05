@@ -173,8 +173,22 @@ export class NotificationOutboxService {
 
       const reqDetails = await requestService.getRequestWithDetails(item.requestId);
       const req = reqDetails?.request;
-      if (req && (req.status === 'cancelled' || req.status === 'expired' || req.status === 'fulfilled')) {
-        await this.markTerminal(notifId, item.requestId, donor.id, req.status, leaseToken, this.currentWorkerId);
+      const isExpired = Boolean(
+        req &&
+        req.expiresAt &&
+        new Date(req.expiresAt).getTime() <= Date.now() &&
+        !['fulfilled', 'cancelled', 'expired'].includes(req.status)
+      );
+      if (!req || req.status === 'cancelled' || req.status === 'expired' || req.status === 'fulfilled' || isExpired) {
+        const terminalReason = !req ? 'not_found' : (isExpired ? 'expired' : req.status);
+        await this.markTerminal(
+          notifId,
+          item.requestId,
+          donor.id,
+          terminalReason,
+          leaseToken,
+          this.currentWorkerId
+        );
         cancelledCount++;
         continue;
       }
@@ -363,9 +377,15 @@ export class NotificationOutboxService {
       // 1. Guard against notifications for cancelled, expired, or fulfilled requests
       const details = await requestService.getRequestWithDetails(item.requestId);
       const req = details?.request;
+      const isExpired = Boolean(
+        req &&
+        req.expiresAt &&
+        new Date(req.expiresAt).getTime() <= Date.now() &&
+        !['fulfilled', 'cancelled', 'expired'].includes(req.status)
+      );
 
-      if (!req || req.status === 'cancelled' || req.status === 'expired' || req.status === 'fulfilled') {
-        const terminalReason = req ? req.status : 'not_found';
+      if (!req || req.status === 'cancelled' || req.status === 'expired' || req.status === 'fulfilled' || isExpired) {
+        const terminalReason = !req ? 'not_found' : (isExpired ? 'expired' : req.status);
         await this.markTerminal(item.id, item.requestId, item.donorId, terminalReason, item.leaseToken, workerId);
         cancelledCount++;
         continue;

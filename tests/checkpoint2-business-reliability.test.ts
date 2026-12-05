@@ -452,7 +452,7 @@ describe('Checkpoint 2: Business Logic & Reliability Remediation', () => {
         status: 'cancelled', // Terminal state
         fulfillmentSource: null,
         createdAt: new Date().toISOString(),
-        expiresAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 3600_000).toISOString(),
       });
 
       // Cannot transition from terminal 'cancelled' to 'searching' or 'fulfilled'
@@ -487,7 +487,7 @@ describe('Checkpoint 2: Business Logic & Reliability Remediation', () => {
         status: 'donors_notified',
         fulfillmentSource: null,
         createdAt: new Date().toISOString(),
-        expiresAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 3600_000).toISOString(),
       });
 
       // Valid cancellation using capability token

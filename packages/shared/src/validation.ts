@@ -215,6 +215,7 @@ export const createBloodRequestSchema = z.object({
   requesterPhone: phoneSchema.optional(),
   requesterName: z.string().trim().optional(),
   verificationTicket: z.string().optional(),
+  forceDonorCascade: z.boolean().optional().default(false),
 });
 
 export const authOtpSendSchema = z.object({
@@ -227,4 +228,35 @@ export const authOtpVerifySchema = z.object({
   phone: phoneSchema,
   otp: z.string().trim().regex(/^\d{6}$/, 'OTP must be a 6-digit code'),
   purpose: z.enum(['donor_registration', 'emergency_request']).default('donor_registration'),
+});
+
+export const createBloodCampSchema = z.object({
+  name: z.string().trim().min(3, 'Camp name must be at least 3 characters'),
+  organizerName: z.string().trim().min(2, 'Organizer name must be at least 2 characters'),
+  organizerType: z.enum(['govt', 'red_cross', 'ngo', 'college', 'corporate']).default('ngo'),
+  occasion: z.string().trim().optional().nullable(),
+  campDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD'),
+  startTime: z.string().trim().min(2).default('09:00 AM'),
+  endTime: z.string().trim().min(2).default('05:00 PM'),
+  address: z.string().trim().min(3, 'Address is required'),
+  city: z.string().trim().min(2, 'City is required'),
+  district: z.string().trim().min(2, 'District is required'),
+  state: z.string().trim().min(2, 'State is required'),
+  latitude: coordinateField(-90, 90, 'Latitude'),
+  longitude: coordinateField(-180, 180, 'Longitude'),
+  partnerBloodBank: z.string().trim().optional().nullable(),
+  contactPhone: phoneSchema.optional().nullable(),
+});
+
+export const campSearchQuerySchema = z.object({
+  lat: coordinateField(-90, 90, 'Latitude').optional(),
+  lng: coordinateField(-180, 180, 'Longitude').optional(),
+  radiusKm: z.preprocess((val) => {
+    if (val === undefined || val === '') return undefined;
+    const num = Number(val);
+    return Number.isFinite(num) ? num : undefined;
+  }, z.number().min(1).max(5000).optional()),
+  state: z.string().trim().optional(),
+  district: z.string().trim().optional(),
+  organizerType: z.enum(['govt', 'red_cross', 'ngo', 'college', 'corporate']).optional(),
 });

@@ -18,7 +18,11 @@ import {
   ArrowRight,
   PhoneCall,
   Activity,
+  Calendar,
 } from 'lucide-react';
+import { UpcomingCampsStrip } from '../../components/upcoming-camps-strip';
+import { EligibilityCheckCard } from '../../components/eligibility-check-card';
+import { HeroQrCard } from '../../components/hero-qr-card';
 
 const BLOOD_GROUPS = [
   { group: 'O-', noteEn: 'Universal Donor', noteHi: 'सर्वदाता' },
@@ -52,7 +56,8 @@ export default function HomePage() {
     <div className="space-y-12 sm:space-y-16">
       {/* Hero Section */}
       <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-red-600 via-red-700 to-red-900 text-white p-6 sm:p-12 shadow-lg">
-        <div className="relative z-10 max-w-3xl space-y-6">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+          <div className="max-w-3xl space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full bg-red-500/30 px-3 py-1 text-xs font-semibold backdrop-blur-xs border border-red-300/30">
             <Activity className="h-3.5 w-3.5 animate-pulse text-red-200" />
             <span>
@@ -78,8 +83,8 @@ export default function HomePage() {
 
           <p className="text-base sm:text-lg text-red-100 max-w-2xl leading-relaxed">
             {isHi
-              ? 'सत्यापित ब्लड बैंकों से वास्तविक समय में स्टॉक देखें। यदि स्टॉक उपलब्ध न हो, तो रक्तखोज तुरंत आपके नजदीकी संगत स्वयंसेवी रक्तदाताओं को व्हाट्सएप द्वारा सक्रिय करता है।'
-              : 'Discover nearby blood banks with real-time stock inventory. If blood banks are out of stock, RaktKhoj automatically cascades to nearby compatible volunteer donors via WhatsApp.'}
+              ? 'सत्यापित ब्लड बैंकों से वास्तविक समय में स्टॉक देखें। यदि स्टॉक उपलब्ध न हो, तो रक्तखोज तुरंत आपके नजदीकी संगत स्वयंसेवी रक्तदाताओं को FCM पुश और टेलीग्राम बॉट द्वारा सक्रिय करता है।'
+              : 'Discover nearby blood banks with real-time stock inventory. If blood banks are out of stock, RaktKhoj automatically cascades to nearby compatible volunteer donors via FCM Web Push & Telegram.'}
           </p>
 
           {/* Primary Action Buttons */}
@@ -122,6 +127,92 @@ export default function HomePage() {
               </Button>
             )}
           </div>
+          </div>
+
+          <HeroQrCard />
+        </div>
+      </section>
+
+      {/* Upcoming Blood Donation Camps Strip */}
+      <UpcomingCampsStrip />
+
+      {/* For Organisations Split Cards */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-bold tracking-wider uppercase text-red-600">
+              {isHi ? 'संगठनों और दाताओं के लिए' : 'FOR ORGANISATIONS'}
+            </p>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+              {isHi
+                ? 'रक्तदान शिविर या रक्तदाता नेटवर्क से जुड़ें'
+                : 'Running a blood camp or want to donate? List it on RaktKhoj.'}
+            </h2>
+          </div>
+          <Link
+            href="/camps"
+            className="text-xs font-semibold text-rose-600 hover:text-rose-700"
+          >
+            {isHi ? 'शिविर पोर्टल खोलें →' : 'Open camps portal →'}
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Link
+            href="/camps"
+            className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 flex items-center justify-between hover:border-rose-300 hover:shadow-md transition-all"
+          >
+            <div className="relative z-10 space-y-2 max-w-[65%]">
+              <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                <Calendar className="h-4 w-4" />
+              </div>
+              <h3 className="text-base font-bold text-slate-900">
+                {isHi ? 'रक्तदान शिविर पंजीकृत करें' : 'Register a blood camp'}
+              </h3>
+              <p className="text-xs text-slate-600">
+                {isHi
+                  ? 'सरकारी, रेड क्रॉस, एनजीओ या कॉलेज रक्तदान शिविर सूचीबद्ध करें'
+                  : 'List a voluntary donation drive for nearby donors'}
+              </p>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 pt-1">
+                {isHi ? 'शुरू करें' : 'Get started'}
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </div>
+            <img
+              src="/images/camps/camp-delhi.jpg"
+              alt="Blood donation camp"
+              className="absolute right-0 top-0 h-full w-44 object-cover opacity-85 [mask-image:linear-gradient(to_left,black_40%,transparent)]"
+            />
+          </Link>
+
+          <Link
+            href="/donor/register"
+            className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 flex items-center justify-between hover:border-rose-300 hover:shadow-md transition-all"
+          >
+            <div className="relative z-10 space-y-2 max-w-[65%]">
+              <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                <UserPlus className="h-4 w-4" />
+              </div>
+              <h3 className="text-base font-bold text-slate-900">
+                {isHi ? 'स्वयंसेवी रक्तदाता बनें' : 'Join as a verified donor'}
+              </h3>
+              <p className="text-xs text-slate-600">
+                {isHi
+                  ? 'FCM पुश और टेलीग्राम बॉट के माध्यम से तत्काल आपातकालीन अलर्ट प्राप्त करें'
+                  : 'Receive instant emergency alerts via FCM Push & Telegram'}
+              </p>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 pt-1">
+                {isHi ? 'पंजीकरण करें' : 'Get started'}
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </div>
+            <img
+              src="/images/camps/camp-hospital.jpg"
+              alt="Blood donor"
+              className="absolute right-0 top-0 h-full w-44 object-cover opacity-85 [mask-image:linear-gradient(to_left,black_40%,transparent)]"
+            />
+          </Link>
         </div>
       </section>
 
@@ -230,17 +321,20 @@ export default function HomePage() {
               </div>
               <CardTitle className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <MessageSquare className="h-5 w-5 text-emerald-600" />
-                {isHi ? 'चरण 3: व्हाट्सएप अलर्ट' : 'Stage 3: WhatsApp Dispatch'}
+                {isHi ? 'चरण 3: FCM पुश व टेलीग्राम अलर्ट' : 'Stage 3: FCM Push & Telegram'}
               </CardTitle>
               <CardDescription className="text-xs text-slate-600 leading-relaxed mt-2">
                 {isHi
-                  ? 'संगत दाताओं को व्हाट्सएप पर इंटरैक्टिव बटन (स्वीकार/अस्वीकार) के साथ सूचना भेजी जाती है। स्वीकृति मिलने पर परिवार को संपर्क विवरण मिलता है।'
-                  : 'Outbound WhatsApp interactive buttons enable rapid donor response. Families see accepted donor contact details in the live waiting room.'}
+                  ? 'संगत दाताओं को FCM वेब पुश (स्वीकार/अस्वीकार बटन सहित) और टेलीग्राम बॉट पर तत्काल सूचना भेजी जाती है। स्वीकृति मिलने पर परिवार को संपर्क विवरण मिलता है।'
+                  : 'Matched donors receive instant FCM Web Push alerts with interactive Accept/Decline buttons, plus parallel Telegram Bot alerts for rapid response.'}
               </CardDescription>
             </CardHeader>
           </Card>
         </div>
       </section>
+
+      {/* Interactive Check Eligibility Card */}
+      <EligibilityCheckCard />
 
       {/* Emergency Helplines Callout */}
       <section className="rounded-xl border border-red-200 bg-red-50/60 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">

@@ -7,10 +7,12 @@ import type {
   BloodGroup,
   NotificationStatus,
   RequestStatus,
+  BloodCamp,
 } from '@repo/shared';
 import {
   SEED_BLOOD_BANKS,
   SEED_DONORS,
+  SEED_BLOOD_CAMPS,
   type SeedBloodBank,
   type SeedDonor,
 } from '@repo/db';
@@ -34,6 +36,7 @@ export class MockDataStore {
   private notifications: Map<string, StoredDonorNotification[]> = new Map();
   private pushSubscriptions = new Map<string, Set<string>>();
   private outboundPush: OutboundPushMessage[] = [];
+  private bloodCamps: BloodCamp[] = [];
 
   constructor() {
     this.reset();
@@ -165,6 +168,23 @@ export class MockDataStore {
     return true;
   }
 
+  public deleteDonor(donorId: string): boolean {
+    const before = this.donors.length;
+    this.donors = this.donors.filter((d) => d.id !== donorId);
+    if (this.donors.length === before) return false;
+
+    this.pushSubscriptions.delete(donorId);
+    for (const [reqId, list] of this.notifications.entries()) {
+      const filtered = list.filter((n) => n.donorId !== donorId);
+      if (filtered.length === 0) {
+        this.notifications.delete(reqId);
+      } else {
+        this.notifications.set(reqId, filtered);
+      }
+    }
+    return true;
+  }
+
   // Requests
   public createRequest(request: BloodRequest): void {
     this.requests.set(request.id, request);
@@ -176,6 +196,29 @@ export class MockDataStore {
 
   public getAllRequests(): BloodRequest[] {
     return Array.from(this.requests.values());
+  }
+
+  private isNonTerminalStatus(status: RequestStatus): boolean {
+    return status === 'searching' || status === 'bank_found' || status === 'donors_notified';
+  }
+
+  public isRequestExpired(
+    request: Pick<BloodRequest, 'status' | 'expiresAt'>,
+    nowMs: number = Date.now()
+  ): boolean {
+    if (!this.isNonTerminalStatus(request.status)) return false;
+    if (!request.expiresAt) return false;
+    const expiresMs = new Date(request.expiresAt).getTime();
+    return Number.isFinite(expiresMs) && expiresMs <= nowMs;
+  }
+
+  public expireRequestIfNeeded(requestId: string, nowMs: number = Date.now()): boolean {
+    const request = this.requests.get(requestId);
+    if (!request) return false;
+    if (!this.isRequestExpired(request, nowMs)) return false;
+    request.status = 'expired';
+    request.fulfillmentSource = null;
+    return true;
   }
 
   public updateRequest(id: string, updates: Partial<BloodRequest>): boolean {
@@ -281,6 +324,8 @@ export class MockDataStore {
       throw new Error(`Request not found: ${requestId}`);
     }
 
+    this.expireRequestIfNeeded(requestId);
+
     if (request.status === 'cancelled' || request.status === 'expired') {
       throw new Error(`Cannot respond to a ${request.status} request`);
     }
@@ -372,6 +417,19 @@ export class MockDataStore {
     }
 
     return accepted;
+  }
+
+  public getBloodCamps(): BloodCamp[] {
+    if (this.bloodCamps.length === 0) {
+      this.bloodCamps = SEED_BLOOD_CAMPS.map((c) => ({ ...c, createdAt: new Date().toISOString() }));
+    }
+    return this.bloodCamps;
+  }
+
+  public addBloodCamp(camp: BloodCamp): BloodCamp {
+    const list = this.getBloodCamps();
+    list.unshift(camp);
+    return camp;
   }
 }
 

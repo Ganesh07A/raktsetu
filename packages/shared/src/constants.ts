@@ -34,6 +34,15 @@ export type UserRole = (typeof USER_ROLES)[number];
 export const SUPPORTED_LANGUAGES = ['en', 'hi'] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
+export const CAMP_ORGANIZER_TYPES = [
+  'govt',
+  'red_cross',
+  'ngo',
+  'college',
+  'corporate',
+] as const;
+export type CampOrganizerType = (typeof CAMP_ORGANIZER_TYPES)[number];
+
 export const RADIUS_PRESETS = [5, 10, 50] as const;
 export type RadiusPreset = (typeof RADIUS_PRESETS)[number];
 

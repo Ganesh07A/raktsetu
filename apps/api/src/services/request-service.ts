@@ -8,6 +8,10 @@ import {
   eq,
   ne,
   and,
+  or,
+  gt,
+  inArray,
+  sql,
 } from '@repo/db';
 import {
   type BloodRequest,
@@ -24,6 +28,21 @@ import {
 import { mockStore } from './mock-store';
 
 export class RequestService {
+  private isNonTerminalStatus(status: RequestStatus): boolean {
+    return status === 'searching' || status === 'bank_found' || status === 'donors_notified';
+  }
+
+  private isRequestExpired(
+    status: RequestStatus,
+    expiresAt: Date | string | null | undefined,
+    nowMs: number = Date.now()
+  ): boolean {
+    if (!this.isNonTerminalStatus(status)) return false;
+    if (!expiresAt) return false;
+    const expiresMs = expiresAt instanceof Date ? expiresAt.getTime() : new Date(expiresAt).getTime();
+    return Number.isFinite(expiresMs) && expiresMs <= nowMs;
+  }
+
   public isLiveDb(): boolean {
     if (Boolean(process.env.TEST_RUNNER || process.env.BUN_TEST || process.env.NODE_ENV === 'test')) {
       return Boolean(process.env.TEST_LIVE_DB === 'true' && process.env.DATABASE_URL);
@@ -180,158 +199,186 @@ export class RequestService {
 
     // Live DB Mode
     const respondedAt = new Date();
+    let expiredToPersist = false;
 
-    return await db.transaction(async (tx) => {
-      // 1. Fetch request with row-level lock (FOR UPDATE)
-      const dbReq = await tx
-        .select()
-        .from(bloodRequests)
-        .where(eq(bloodRequests.id, requestId))
-        .for('update')
-        .limit(1);
+    try {
+      return await db.transaction(async (tx) => {
+        // 1. Fetch request with row-level lock (FOR UPDATE)
+        const dbReq = await tx
+          .select()
+          .from(bloodRequests)
+          .where(eq(bloodRequests.id, requestId))
+          .for('update')
+          .limit(1);
 
-      if (!dbReq[0]) {
-        throw new Error(`Request not found: ${requestId}`);
-      }
+        if (!dbReq[0]) {
+          throw new Error(`Request not found: ${requestId}`);
+        }
 
-      const currentReqStatus = dbReq[0].status as RequestStatus;
+        const currentReqStatus = dbReq[0].status as RequestStatus;
 
-      // Reject responding to cancelled or expired requests
-      if (currentReqStatus === 'cancelled' || currentReqStatus === 'expired') {
-        throw new Error(`Cannot respond to a ${currentReqStatus} request`);
-      }
+        // Enforce runtime 3-hour expiry before accepting/declining
+        if (this.isRequestExpired(currentReqStatus, dbReq[0].expiresAt, respondedAt.getTime())) {
+          expiredToPersist = true;
+          throw new Error('Cannot respond to a expired request');
+        }
 
-      // 2. Fetch existing notification with row-level lock (FOR UPDATE)
-      const existingNotif = await tx
-        .select()
-        .from(donorNotifications)
-        .where(
-          and(
-            eq(donorNotifications.requestId, requestId),
-            eq(donorNotifications.donorId, donorId)
+        // Reject responding to cancelled or expired requests
+        if (currentReqStatus === 'cancelled' || currentReqStatus === 'expired') {
+          throw new Error(`Cannot respond to a ${currentReqStatus} request`);
+        }
+
+        // 2. Fetch existing notification with row-level lock (FOR UPDATE)
+        const existingNotif = await tx
+          .select()
+          .from(donorNotifications)
+          .where(
+            and(
+              eq(donorNotifications.requestId, requestId),
+              eq(donorNotifications.donorId, donorId)
+            )
           )
-        )
-        .for('update')
-        .limit(1);
+          .for('update')
+          .limit(1);
 
-      if (!existingNotif[0]) {
-        throw new Error(`Donor notification not found for request ${requestId} and donor ${donorId}`);
-      }
+        if (!existingNotif[0]) {
+          throw new Error(`Donor notification not found for request ${requestId} and donor ${donorId}`);
+        }
 
-      const notif = existingNotif[0];
+        const notif = existingNotif[0];
 
-      // Reject responding if notification itself is expired or failed
-      if (notif.status === 'expired' || notif.status === 'failed') {
-        throw new Error(`Cannot respond to a ${notif.status} notification`);
-      }
+        // Reject responding if notification itself is expired or failed
+        if (notif.status === 'expired' || notif.status === 'failed') {
+          throw new Error(`Cannot respond to a ${notif.status} notification`);
+        }
 
-      // 3. Duplicate check (idempotent)
-      if (notif.status === action) {
-        return {
-          success: true,
-          duplicate: true,
-          requestStatus: currentReqStatus,
-        };
-      }
+        // 3. Duplicate check (idempotent)
+        if (notif.status === action) {
+          return {
+            success: true,
+            duplicate: true,
+            requestStatus: currentReqStatus,
+          };
+        }
 
-      const previousStatus = notif.status;
+        const previousStatus = notif.status;
 
-      // 4. Update notification row atomically and check affected rows
-      const updatedRows = await tx
-        .update(donorNotifications)
-        .set({
-          status: action,
-          respondedAt,
-          responseNote: note ?? null,
-        })
-        .where(
-          and(
-            eq(donorNotifications.requestId, requestId),
-            eq(donorNotifications.donorId, donorId)
-          )
-        )
-        .returning();
-
-      if (updatedRows.length === 0) {
-        throw new Error(`Failed to update donor notification: database update affected 0 rows`);
-      }
-
-      let newRequestStatus = currentReqStatus;
-
-      // 5. State transitions for blood_requests with race protection
-      if (action === 'accepted') {
-        const updatedReqRows = await tx
-          .update(bloodRequests)
+        // 4. Update notification row atomically and check affected rows
+        const updatedRows = await tx
+          .update(donorNotifications)
           .set({
-            status: 'fulfilled',
-            fulfillmentSource: 'donor',
+            status: action,
+            respondedAt,
+            responseNote: note ?? null,
           })
           .where(
             and(
-              eq(bloodRequests.id, requestId),
-              ne(bloodRequests.status, 'cancelled'),
-              ne(bloodRequests.status, 'expired')
+              eq(donorNotifications.requestId, requestId),
+              eq(donorNotifications.donorId, donorId)
             )
           )
           .returning();
 
-        if (updatedReqRows.length === 0) {
-          throw new Error(`Failed to fulfill request: request ${requestId} was cancelled or expired`);
+        if (updatedRows.length === 0) {
+          throw new Error(`Failed to update donor notification: database update affected 0 rows`);
         }
-        newRequestStatus = 'fulfilled';
-      } else if (action === 'declined') {
-        // If donor previously accepted, revert request to donors_notified if no other accepted donors remain
-        if (previousStatus === 'accepted') {
-          const otherAccepted = await tx
-            .select({ id: donorNotifications.id })
-            .from(donorNotifications)
+
+        let newRequestStatus = currentReqStatus;
+
+        // 5. State transitions for blood_requests with race protection
+        if (action === 'accepted') {
+          const updatedReqRows = await tx
+            .update(bloodRequests)
+            .set({
+              status: 'fulfilled',
+              fulfillmentSource: 'donor',
+            })
             .where(
               and(
-                eq(donorNotifications.requestId, requestId),
-                eq(donorNotifications.status, 'accepted'),
-                ne(donorNotifications.donorId, donorId)
+                eq(bloodRequests.id, requestId),
+                ne(bloodRequests.status, 'cancelled'),
+                ne(bloodRequests.status, 'expired')
               )
-            );
+            )
+            .returning();
 
-          if (otherAccepted.length === 0 && currentReqStatus === 'fulfilled') {
-            const revertedRows = await tx
-              .update(bloodRequests)
-              .set({
-                status: 'donors_notified',
-                fulfillmentSource: null,
-              })
+          if (updatedReqRows.length === 0) {
+            throw new Error(`Failed to fulfill request: request ${requestId} was cancelled or expired`);
+          }
+          newRequestStatus = 'fulfilled';
+        } else if (action === 'declined') {
+          // If donor previously accepted, revert request to donors_notified if no other accepted donors remain
+          if (previousStatus === 'accepted') {
+            const otherAccepted = await tx
+              .select({ id: donorNotifications.id })
+              .from(donorNotifications)
               .where(
                 and(
-                  eq(bloodRequests.id, requestId),
-                  eq(bloodRequests.status, 'fulfilled')
+                  eq(donorNotifications.requestId, requestId),
+                  eq(donorNotifications.status, 'accepted'),
+                  ne(donorNotifications.donorId, donorId)
                 )
-              )
-              .returning();
+              );
 
-            if (revertedRows.length > 0) {
-              newRequestStatus = 'donors_notified';
+            if (otherAccepted.length === 0 && currentReqStatus === 'fulfilled') {
+              const revertedRows = await tx
+                .update(bloodRequests)
+                .set({
+                  status: 'donors_notified',
+                  fulfillmentSource: null,
+                })
+                .where(
+                  and(
+                    eq(bloodRequests.id, requestId),
+                    eq(bloodRequests.status, 'fulfilled')
+                  )
+                )
+                .returning();
+
+              if (revertedRows.length > 0) {
+                newRequestStatus = 'donors_notified';
+              }
             }
           }
         }
-      }
 
-      // Keep mockStore in sync for fallback
-      try {
-        mockStore.simulateDonorReply(requestId, donorId, action, note);
-      } catch {
-        // Ignore mock store sync failure
-      }
+        // Keep mockStore in sync for fallback
+        try {
+          mockStore.simulateDonorReply(requestId, donorId, action, note);
+        } catch {
+          // Ignore mock store sync failure
+        }
 
-      return {
-        success: true,
-        requestStatus: newRequestStatus,
-      };
-    });
+        return {
+          success: true,
+          requestStatus: newRequestStatus,
+        };
+      });
+    } catch (err) {
+      if (expiredToPersist) {
+        try {
+          await db
+            .update(bloodRequests)
+            .set({ status: 'expired', fulfillmentSource: null })
+            .where(
+              and(
+                eq(bloodRequests.id, requestId),
+                inArray(bloodRequests.status, ['searching', 'bank_found', 'donors_notified'])
+              )
+            );
+          mockStore.updateRequest(requestId, { status: 'expired', fulfillmentSource: null });
+        } catch (expireErr) {
+          console.warn('[@repo/api] Failed to persist expired status outside transaction:', expireErr);
+        }
+      }
+      throw err;
+    }
   }
 
   /** Close a seeker-owned search without overriding an already fulfilled request. */
   public async closeRequest(requestId: string): Promise<boolean> {
     if (!this.isLiveDb()) {
+      mockStore.expireRequestIfNeeded(requestId);
       const existing = mockStore.getRequest(requestId);
       if (!existing || ['fulfilled', 'cancelled', 'expired'].includes(existing.status)) return false;
       return mockStore.updateRequest(requestId, {
@@ -346,7 +393,8 @@ export class RequestService {
         eq(bloodRequests.id, requestId),
         ne(bloodRequests.status, 'fulfilled'),
         ne(bloodRequests.status, 'cancelled'),
-        ne(bloodRequests.status, 'expired')
+        ne(bloodRequests.status, 'expired'),
+        or(sql`${bloodRequests.expiresAt} IS NULL`, gt(bloodRequests.expiresAt, new Date()))
       ))
       .returning({ id: bloodRequests.id });
 
@@ -372,12 +420,13 @@ export class RequestService {
       searching: ['bank_found', 'donors_notified', 'cancelled', 'expired'],
       bank_found: ['donors_notified', 'fulfilled', 'cancelled', 'expired'],
       donors_notified: ['fulfilled', 'cancelled', 'expired'],
-      fulfilled: ['donors_notified'], // only allowed if sole accepted donor declines
+      fulfilled: ['donors_notified', 'cancelled'], // allow re-opening on decline or seeker-initiated close
       cancelled: [], // terminal
       expired: [], // terminal
     };
 
     if (!this.isLiveDb()) {
+      mockStore.expireRequestIfNeeded(requestId);
       const existing = mockStore.getRequest(requestId);
       if (!existing) return { success: false, error: `Request ${requestId} not found` };
 
@@ -407,7 +456,16 @@ export class RequestService {
 
       if (!rows[0]) return { success: false, error: `Request ${requestId} not found` };
 
-      const currentStatus = rows[0].status as RequestStatus;
+      let currentStatus = rows[0].status as RequestStatus;
+      if (this.isRequestExpired(currentStatus, rows[0].expiresAt)) {
+        await tx
+          .update(bloodRequests)
+          .set({ status: 'expired', fulfillmentSource: null })
+          .where(eq(bloodRequests.id, requestId));
+        mockStore.updateRequest(requestId, { status: 'expired', fulfillmentSource: null });
+        currentStatus = 'expired';
+      }
+
       if (currentStatus === targetStatus) {
         return { success: true, requestStatus: currentStatus };
       }
@@ -493,6 +551,21 @@ export class RequestService {
             expiresAt: r.expiresAt ? r.expiresAt.toISOString() : null,
           };
 
+          if (this.isRequestExpired(request.status, request.expiresAt)) {
+            await db
+              .update(bloodRequests)
+              .set({ status: 'expired', fulfillmentSource: null })
+              .where(
+                and(
+                  eq(bloodRequests.id, id),
+                  inArray(bloodRequests.status, ['searching', 'bank_found', 'donors_notified'])
+                )
+              );
+            request.status = 'expired';
+            request.fulfillmentSource = null;
+            mockStore.updateRequest(id, { status: 'expired', fulfillmentSource: null });
+          }
+
           // Fetch notifications with donor details
           const notifRows = await db
             .select({
@@ -527,30 +600,32 @@ export class RequestService {
             respondedAt: n.respondedAt ? n.respondedAt.toISOString() : null,
           }));
 
-          // Collect accepted donors
-          for (const n of notifRows) {
-            if (n.status === 'accepted') {
-              const dist =
-                n.latitude != null && n.longitude != null
-                  ? haversineDistance(
-                      request.latitude,
-                      request.longitude,
-                      n.latitude,
-                      n.longitude
-                    )
-                  : 5;
-              const donorName = n.donorName || 'Volunteer Donor';
-              const donorPhone = n.donorPhone || '+919999999999';
+          // Collect accepted donors (redacted for expired/cancelled requests)
+          if (request.status !== 'expired' && request.status !== 'cancelled') {
+            for (const n of notifRows) {
+              if (n.status === 'accepted') {
+                const dist =
+                  n.latitude != null && n.longitude != null
+                    ? haversineDistance(
+                        request.latitude,
+                        request.longitude,
+                        n.latitude,
+                        n.longitude
+                      )
+                    : 5;
+                const donorName = n.donorName || 'Volunteer Donor';
+                const donorPhone = n.donorPhone || '+919999999999';
 
-              acceptedDonors.push({
-                donorId: n.donorId,
-                name: donorName,
-                phone: donorPhone,
-                bloodGroup: n.bloodGroup as BloodGroup,
-                distanceKm: dist,
-                respondedAt: n.respondedAt ? n.respondedAt.toISOString() : new Date().toISOString(),
-                directCallUrl: `tel:${donorPhone}`,
-              });
+                acceptedDonors.push({
+                  donorId: n.donorId,
+                  name: donorName,
+                  phone: donorPhone,
+                  bloodGroup: n.bloodGroup as BloodGroup,
+                  distanceKm: dist,
+                  respondedAt: n.respondedAt ? n.respondedAt.toISOString() : new Date().toISOString(),
+                  directCallUrl: `tel:${donorPhone}`,
+                });
+              }
             }
           }
         }
@@ -563,32 +638,35 @@ export class RequestService {
 
     // Only fallback to mockStore when DB is NOT configured (mock / test mode)
     if (!request) {
+      mockStore.expireRequestIfNeeded(id);
       request = mockStore.getRequest(id) || null;
       if (!request) return null;
 
       notifications = mockStore.getNotificationsForRequest(id);
-      for (const n of notifications) {
-        if (n.status === 'accepted') {
-          const donor = mockStore.getDonorById(n.donorId);
-          if (donor) {
-            const dist = haversineDistance(
-              request.latitude,
-              request.longitude,
-              donor.latitude,
-              donor.longitude
-            );
-            const donorName = (donor as any).name || 'Volunteer Donor';
-            const donorPhone = (donor as any).phone || '+919999999999';
+      if (request.status !== 'expired' && request.status !== 'cancelled') {
+        for (const n of notifications) {
+          if (n.status === 'accepted') {
+            const donor = mockStore.getDonorById(n.donorId);
+            if (donor) {
+              const dist = haversineDistance(
+                request.latitude,
+                request.longitude,
+                donor.latitude,
+                donor.longitude
+              );
+              const donorName = (donor as any).name || 'Volunteer Donor';
+              const donorPhone = (donor as any).phone || '+919999999999';
 
-            acceptedDonors.push({
-              donorId: donor.id,
-              name: donorName,
-              phone: donorPhone,
-              bloodGroup: donor.bloodGroup,
-              distanceKm: dist,
-              respondedAt: n.respondedAt || new Date().toISOString(),
-              directCallUrl: `tel:${donorPhone}`,
-            });
+              acceptedDonors.push({
+                donorId: donor.id,
+                name: donorName,
+                phone: donorPhone,
+                bloodGroup: donor.bloodGroup,
+                distanceKm: dist,
+                respondedAt: n.respondedAt || new Date().toISOString(),
+                directCallUrl: `tel:${donorPhone}`,
+              });
+            }
           }
         }
       }

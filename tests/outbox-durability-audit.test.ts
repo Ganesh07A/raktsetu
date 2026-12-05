@@ -224,6 +224,26 @@ describe('Checkpoint 4.1: Notification Outbox Durability & Crash Recovery Audit'
     const donorId = 'donor-crash-4';
     let dispatchCount = 0;
 
+    mockStore.createRequest({
+      id: requestId,
+      requesterId: null,
+      bloodGroupNeeded: 'B+',
+      componentType: 'whole_blood',
+      unitsNeeded: 1,
+      patientName: 'Crash Test Patient',
+      patientAge: 30,
+      emergencyType: 'surgery',
+      hospitalName: 'Test Hospital',
+      latitude: 28.5672,
+      longitude: 77.21,
+      state: 'Delhi',
+      district: 'New Delhi',
+      searchRadiusKm: 10,
+      status: 'donors_notified',
+      fulfillmentSource: null,
+      createdAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 3600_000).toISOString(),
+    });
     mockStore.addPushSubscription(donorId, 'fcm-token-444');
 
     const origSend = pushNotificationService.sendDonationRequest.bind(pushNotificationService);

@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { authOtpSendSchema, authOtpVerifySchema } from '@repo/shared';
+import { db, users, or, eq } from '@repo/db';
 import { otpService } from '../services/otp-service';
+import { mockStore } from '../services/mock-store';
 import { rateLimiter, getClientIp } from '../middleware/rate-limiter';
 
 export const authRoutes = new Hono();
@@ -65,6 +67,60 @@ authRoutes.post('/otp/send', otpSendRateLimit, async (c) => {
   }
 
   const { phone, purpose, fcmToken } = parseResult.data;
+
+  // Reject duplicate phone numbers immediately at OTP request time for donor registration
+  if (purpose === 'donor_registration') {
+    const rawDigits = phone.replace(/\D/g, '');
+    const tenDigits = rawDigits.slice(-10);
+    const normalizedPhone = tenDigits.length === 10 ? `+91${tenDigits}` : phone;
+
+    const isLiveDb = Boolean(
+      process.env.NODE_ENV !== 'test' &&
+      process.env.DATABASE_URL &&
+      db &&
+      process.env.MOCK_SERVICES !== 'true'
+    );
+
+    if (isLiveDb) {
+      const existing = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(
+          or(
+            eq(users.phone, normalizedPhone),
+            eq(users.phone, rawDigits),
+            eq(users.phone, tenDigits)
+          )
+        )
+        .limit(1);
+
+      if (existing.length > 0) {
+        return c.json(
+          {
+            error: 'This mobile number is already registered. Please sign in to your Donor Dashboard instead.',
+            code: 'PHONE_ALREADY_REGISTERED',
+          },
+          409
+        );
+      }
+    } else {
+      const existing =
+        mockStore.getDonorByPhone(normalizedPhone) ||
+        mockStore.getDonorByPhone(rawDigits) ||
+        mockStore.getDonorByPhone(tenDigits);
+
+      if (existing) {
+        return c.json(
+          {
+            error: 'This mobile number is already registered. Please sign in to your Donor Dashboard instead.',
+            code: 'PHONE_ALREADY_REGISTERED',
+          },
+          409
+        );
+      }
+    }
+  }
+
   const result = await otpService.sendOtp(phone, purpose, fcmToken);
 
   if (!result.success) {

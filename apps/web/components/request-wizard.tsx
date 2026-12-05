@@ -55,13 +55,12 @@ const BLOOD_GROUP_METADATA: Record<
   'AB-': { rarity: 'Rare', rarityHi: 'दुर्लभ' },
 };
 
-// Component Types matching Reference Screen 10
+// Component Types matching @repo/shared COMPONENT_TYPES and eRaktKosh codes
 const COMPONENT_OPTIONS = [
   { id: 'whole_blood', labelEn: 'Whole Blood', labelHi: 'होल ब्लड (पूरा रक्त)' },
-  { id: 'plasma', labelEn: 'Plasma', labelHi: 'प्लाज्मा' },
-  { id: 'rbc', labelEn: 'RBC', labelHi: 'आरबीसी (लाल रक्त कोशिकाएं)' },
-  { id: 'wbc', labelEn: 'WBC', labelHi: 'डब्ल्यूबीसी (श्वेत कोशिकाएं)' },
+  { id: 'prbc', labelEn: 'PRBC (RBC)', labelHi: 'PRBC (लाल रक्त कोशिकाएं)' },
   { id: 'platelets', labelEn: 'Platelets', labelHi: 'प्लेटलेट्स' },
+  { id: 'ffp', labelEn: 'FFP (Plasma)', labelHi: 'FFP (प्लाज्मा)' },
 ];
 
 // Quick Condition Chips matching Reference Screen 11
@@ -492,12 +491,13 @@ export function RequestWizard() {
     }
   };
 
-  const fetchBloodBanks = async (searchRadius: 5 | 10 | 50) => {
+  const fetchBloodBanks = async (searchRadius: 5 | 10 | 50, overrideComponent?: string) => {
     if (!isLocationResolved) {
       setBanksError(isHi ? 'पहले मानचित्र पर अपना स्थान तय करें।' : 'Resolve your location before searching for blood banks.');
       return;
     }
 
+    const activeComponent = overrideComponent || selectedComponent;
     setBanksLoading(true);
     setBanksError(null);
     try {
@@ -508,7 +508,7 @@ export function RequestWizard() {
         radiusKm: searchRadius.toString(),
         state: selectedState,
         district: selectedDistrict,
-        componentType: selectedComponent,
+        componentType: activeComponent,
       });
       const response = await fetch(`${API_BASE}/api/v1/blood-banks/search?${query.toString()}`, {
         cache: 'no-store',
@@ -607,6 +607,7 @@ export function RequestWizard() {
         state: selectedState,
         district: selectedDistrict,
         searchRadiusKm: searchRadiusKmPreset,
+        forceDonorCascade: true,
       };
 
       const response = await fetch(`${API_BASE}/api/v1/requests`, {
@@ -1458,6 +1459,30 @@ export function RequestWizard() {
                     {r} km
                   </button>
                 ))}
+              </div>
+
+              {/* Blood Component Quick-Switch Bar */}
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-3">
+                {COMPONENT_OPTIONS.map((comp) => {
+                  const active = selectedComponent === comp.id;
+                  return (
+                    <button
+                      key={comp.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedComponent(comp.id);
+                        void fetchBloodBanks(radiusKm <= 5 ? 5 : radiusKm <= 10 ? 10 : 50, comp.id);
+                      }}
+                      className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all ${
+                        active
+                          ? 'bg-slate-900 text-white shadow-xs'
+                          : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      {isHi ? comp.labelHi : comp.labelEn}
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Subhead count */}

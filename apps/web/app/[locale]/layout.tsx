@@ -110,6 +110,13 @@ export default async function LocaleLayout({
 
               {/* Navigation Actions */}
               <div className="flex items-center gap-2 sm:gap-4">
+                <Link
+                  href="/camps"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-red-600 transition-colors px-2.5 py-1.5 rounded-lg hover:bg-red-50"
+                >
+                  <span>{locale === 'hi' ? 'रक्तदान शिविर' : 'Blood Camps'}</span>
+                </Link>
+
                 <DonorNavButton />
 
                 <Link

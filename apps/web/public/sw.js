@@ -42,7 +42,7 @@ self.addEventListener('push', (event) => {
         tag: data.tag || notif.tag || `raktsetu-${data.requestId || 'alert'}`,
         requireInteraction: true,
         data: { responsePath },
-        actions: data.type === 'otp_verification' ? [] : (data.language === 'hi'
+        actions: (data.type === 'otp_verification' || data.type === 'camp_reminder') ? [] : (data.language === 'hi'
           ? [
               { action: 'accept', title: 'मैं उपलब्ध हूँ' },
               { action: 'decline', title: 'अभी उपलब्ध नहीं' },
@@ -70,7 +70,7 @@ try {
     messaging.onBackgroundMessage((payload) => {
       const data = payload.data || {};
       // OTP verification alerts never have Accept/Decline donor buttons and are already handled by the native push listener
-      if (data.type === 'otp_verification') {
+      if (data.type === 'otp_verification' || data.type === 'camp_reminder') {
         return;
       }
       self.registration.showNotification(data.title || 'RaktSetu', {
