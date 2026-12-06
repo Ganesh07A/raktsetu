@@ -67,7 +67,7 @@ Experience how **RaktKhoj** eliminates manual WhatsApp forwarding chaos by check
 4. [The Solution: Two-Stage Active Cascade Engine](#-the-solution-two-stage-active-cascade-engine)
 5. [Notification & Dispatch Ecosystem](#-notification--dispatch-ecosystem)
 6. [Core Features & Capabilities](#-core-features--capabilities)
-7. [Why RaktKhoj is the Best: Competitive Benchmark](#-why-raktkhoj-is-the-best-competitive-benchmark)
+7. [Architectural Comparison](#-architectural-comparison)
 8. [System Architecture (Research Paper Specification)](#-system-architecture-research-paper-specification)
    - [Publication-Grade Architecture Diagram](#publication-grade-architecture-diagram)
    - [End-to-End Emergency Lifecycle Sequence Diagram](#end-to-end-emergency-lifecycle-sequence-diagram)
@@ -88,7 +88,7 @@ Experience how **RaktKhoj** eliminates manual WhatsApp forwarding chaos by check
 
 ## 🔍 What is RaktKhoj?
 
-**RaktKhoj (रक्तखोज)** is a mission-critical, sub-second emergency blood discovery and automated routing Progressive Web Application (PWA) designed to eliminate preventable mortality during the critical **"Golden Hour"** of medical emergencies.
+**RaktKhoj (रक्तखोज)** is a mission-critical emergency blood discovery and automated routing Progressive Web Application (PWA) designed to reduce coordination delays during medical emergencies.
 
 Unlike traditional static donor directories or ad-hoc social media messaging chains, RaktKhoj functions as an **autonomous, privacy-preserving routing engine**. When an emergency occurs, it coordinates institutional stock lookup with an automated volunteer donor cascade, utilizing real-time geographic proximity, precise Red Blood Cell (RBC) and blood component compatibility, and cryptographic contact locking.
 
@@ -98,13 +98,13 @@ Unlike traditional static donor directories or ad-hoc social media messaging cha
 
 ## ⚠️ The Healthcare Crisis: Problems We Face
 
-Every 2 seconds, someone in India requires blood. The current emergency blood discovery landscape is slowed by five systemic bottlenecks:
+Emergency blood discovery is often slowed by five systemic bottlenecks:
 
 ![Critical Blood Logistics Bottlenecks Solved by RaktKhoj](docs/media/diagrams/healthcare-problem.svg)
 
 ### The 5 Systemic Failures:
 1. **Severe Inventory Fragmentation**: Government portals (such as eRaktKosh) update asynchronously; local private hospital banks maintain isolated siloes without standardized open APIs.
-2. **Fatal Latency in the "Golden Hour"**: Victims of polytrauma, maternal postpartum hemorrhage (PPH), and critical surgeries enter hemorrhagic shock within 60 minutes if blood is not transfused.
+2. **Manual Directory Latency**: Emergency transfusions are time-critical, yet families often lose vital minutes calling unverified or inactive phone directories.
 3. **Inaccurate Blood Compatibility Matching**: Public pleas often search solely for identical blood groups (e.g., asking exclusively for `B+` when `O+`, `B-`, or `O-` whole blood/RBCs are medically viable), unnecessarily reducing donor reach.
 4. **Donor Fatigue & Privacy Violations**: Voluntary donors who post phone numbers publicly suffer persistent harassment, spam, and uncoordinated calls long after emergencies resolve.
 5. **High Friction in App Adoption**: Requiring an emergency seeker to download a heavy native app from an app store while in an ICU waiting room creates unacceptable friction.
@@ -119,7 +119,7 @@ RaktKhoj resolves these bottlenecks through a **deterministic, two-stage cascadi
 
 ### 1. Stage 1: Institutional Discovery (Licensed Blood Banks)
 - Instantly queries licensed regional blood banks within a customizable radius (**5 km, 10 km, 50 km**).
-- Integrates local database cache backed by a high-resilience **eRaktKosh proxy** and a **15-minute Upstash Redis city cache** for sub-second repeat lookups.
+- Integrates local database cache backed by a resilient **eRaktKosh proxy** (4s upstream timeout before fallback) and a **15-minute Upstash Redis city cache** for fast repeat city lookups.
 - If verified units exist, the seeker is routed directly to the bank with navigation coordinates, stock count, and direct helpline access.
 
 ### 2. Stage 2: Active Community Fallback (Volunteer Donor Cascade)
@@ -139,18 +139,18 @@ RaktKhoj employs an enterprise-grade, asynchronous **Notification Outbox** archi
 | Channel | Current Status | Primary Operational Responsibility | Technical Mechanism |
 | :--- | :--- | :--- | :--- |
 | **Telegram Bot** | **Active & Live** | **Real-Time Notification Confirmation & Dispatch**<br>• Urgent alert delivery with hospital & distance details<br>• Interactive inline buttons: `❤️ I'm Available` / `❌ Not Available`<br>• Donor status checking (`/status`), linking (`/start <token>`), and unlinking (`/unlink`) | Telegram Bot API (`sendPhoto`, `sendMessage`, `inline_keyboard`, Long Polling & Webhooks) |
-| **FCM (Firebase Cloud Messaging)** | **Active & Live** | **OTP Delivery & High-Priority Device Wakeups**<br>• Cryptographic phone verification OTP dispatch<br>• Heads-up emergency device notifications (Data + Notification payloads)<br>• Background service worker push triggers on PWA | Firebase Admin SDK v12, Web Push Protocol via VAPID keys |
+| **FCM (Firebase Cloud Messaging)** | **Active & Live** | **OTP Delivery & High-Priority Device Wakeups**<br>• Cryptographic phone verification OTP dispatch<br>• Heads-up emergency device notifications (Data + Notification payloads)<br>• Background service worker push triggers on PWA | Firebase Admin SDK v14, Web Push Protocol via VAPID keys |
 | **WhatsApp Cloud API** | **Roadmap Integration** | **Omnichannel Outbound Outreach (Future Scale)**<br>• Interactive WhatsApp Template messages with quick-reply buttons<br>• Bi-directional webhook verification and status receipts | Meta WhatsApp Business Graph API (Designed in [`apps/api/src/services/mock-store.ts`](apps/api/src/services/mock-store.ts)) |
 
 > [!NOTE]
-> **Telegram + FCM Strategy**: Using Telegram for notification confirmations eliminates per-SMS telecommunication gateway costs and bypasses DND (Do Not Disturb) blocking during night-time emergencies. FCM provides sub-second OTP verification directly to the user's browser or mobile device.
+> **Telegram + FCM Strategy**: Using Telegram for notification confirmations eliminates per-SMS telecommunication gateway costs and bypasses DND (Do Not Disturb) blocking during night-time emergencies. FCM delivers verification OTPs and high-priority push alerts directly to the user's browser or mobile device.
 
 ---
 
 ## 🚀 Core Features & Capabilities
 
-### 1. ⚡ Sub-Second Two-Stage Cascade Engine
-- Bounded batch query execution ($N \le 50$) ensures server response within $< 250\text{ ms}$.
+### 1. ⚡ Deterministic Two-Stage Cascade Engine
+- Bounded donor batch query ($N \le 50$) with a server-enforced $50\text{ km}$ maximum radius cap.
 - Automatic escalation from institutional stock to nearby community donors.
 
 ### 2. 🧬 Medically Accurate RBC & Component Compatibility
@@ -162,7 +162,7 @@ RaktKhoj employs an enterprise-grade, asynchronous **Notification Outbox** archi
 - Dynamic seeker epicenter pin, interactive blood bank inventory markers, and visual distance radii (5 km, 10 km, 50 km).
 - **Express QR SOS (`/sos`)**: Scannable hero QR code launches a streamlined full-viewport mobile emergency wizard for rapid hospital-bedside requests.
 - **Blood Donation Camps (`/camps`)**: Interactive camp discovery map, upcoming local drives, and direct camp registration.
-- Geolocation auto-detection with fallback manual State/District hierarchy selector covering all 28 states and 8 union territories of India.
+- Geolocation auto-detection with fallback manual State/District hierarchy selector across India.
 
 ### 4. 🔒 Zero-Trust Cryptographic Privacy & Donor Self-Service
 - **Seeker Token (`requestViewToken`)**: Grants access to real-time Waiting Room status without requiring an account.
@@ -182,18 +182,18 @@ RaktKhoj employs an enterprise-grade, asynchronous **Notification Outbox** archi
 
 ---
 
-## 🏆 Why RaktKhoj is the Best: Competitive Benchmark
+## 🏆 Architectural Comparison
 
-| Feature / Metric | Traditional Blood Banks | WhatsApp / Social Media Groups | Existing Blood Apps | **RaktKhoj (रक्तखोज)** |
+| Feature / Capability | Traditional Blood Banks | WhatsApp / Social Media Groups | Typical Blood Apps | **RaktKhoj (रक्तखोज)** |
 | :--- | :---: | :---: | :---: | :---: |
-| **Response Latency** | Hours to Days | 1 – 4 Hours (Unpredictable) | 30 – 90 Minutes | **< 3 Minutes (Automated Cascade)** |
-| **Inventory Verification** | Manual Phone Inquiries | None (Rumor prone) | Outdated Database | **Real-Time DB + eRaktKosh Proxy** |
-| **Matching Intelligence** | Identity Match Only | Human Guesswork | Radius Only | **RBC Compatibility + Geodesic Bounding Box** |
-| **Donor Privacy Protection** | Paper Registers | **Zero Privacy** (Numbers blasted publicly) | Semi-Private | **100% Cryptographic Capability Token Locking** |
-| **Notification Reliability** | None | Manual Forwarding | Spammy Push Alerts | **Targeted Telegram Bot + FCM OTP Priority** |
-| **Installation Friction** | Physical Presence Required | Must Have App Installed | 50MB+ Native App Download | **Instant Lightweight PWA (< 1MB)** |
-| **Spam / Duplicate Mitigation** | Low | Very High (Old messages circulate for years) | Moderate | **Atomic Request Closure & 3h TTL Expiry** |
-| **Language Inclusivity** | English / Regional | Unstructured | Mostly English Only | **Full English & Hindi (`next-intl`)** |
+| **Coordination Model** | Manual Phone Inquiries | Ad-Hoc Message Forwarding | Static Directory / App Search | **Automated Async Outbox Cascade** |
+| **Inventory Verification** | Manual Phone Inquiries | None | Periodic / Manual Updates | **PostgreSQL + eRaktKosh Proxy (15m Redis Cache)** |
+| **Matching Intelligence** | Exact Group Only | Human Guesswork | Radius Only | **RBC Compatibility + Geodesic Bounding Box** |
+| **Donor Privacy Protection** | Paper Registers | Publicly Exposed Phone Numbers | Account-Gated Directory | **Capability Token Locking (HMAC-SHA256)** |
+| **Notification Channels** | None | Manual Forwarding | Single-Channel Push | **Parallel Telegram Bot + FCM Web Push** |
+| **Installation Friction** | Physical Presence Required | Requires Messaging App | Native App Store Download | **Installable Web PWA (No App Store)** |
+| **Spam / Duplicate Mitigation** | Manual | Unbounded Message Forwards | Manual Close | **Atomic Request Closure & 3h TTL Expiry** |
+| **Language Inclusivity** | Regional | Unstructured | Usually English Only | **Full English & Hindi (`next-intl`)** |
 
 ---
 
