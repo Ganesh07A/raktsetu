@@ -29,7 +29,7 @@
 
 ## 🎬 Product Showcase & Video Reels
 
-Experience how **RaktKhoj** eliminates manual WhatsApp forwarding chaos by checking live **eRaktKosh** institutional blood bank inventory first and cascading to nearby compatible donors over **FCM Web Push** and **Telegram Bot** in parallel.
+Experience how **RaktKhoj** reduces manual WhatsApp forwarding chaos by checking the **latest available eRaktKosh blood bank inventory** (cached per city for up to 15 minutes in Upstash Redis) first, and cascading to nearby compatible donors over **FCM Web Push** and **Telegram Bot** in parallel.
 
 <table>
   <tr>
@@ -42,7 +42,7 @@ Experience how **RaktKhoj** eliminates manual WhatsApp forwarding chaos by check
         <img src="docs/media/raktkhoj-launch-poster.jpg" alt="RaktKhoj Product Launch Film Poster" width="100%" />
       </a>
       <br />
-      <sub><b>1920×1080 Landscape</b> · Live eRaktKosh discovery, Upstash Redis caching, dual-channel donor cascade, Express QR SOS &amp; Camps</sub>
+      <sub><b>1920×1080 Landscape</b> · Latest eRaktKosh discovery, 15m Upstash Redis city cache, parallel FCM + Telegram cascade, Express QR SOS &amp; Camps</sub>
       <br />
       <a href="docs/media/raktkhoj-launch-film.mp4"><b>▶ Watch / Download Launch Film (.mp4)</b></a>
     </td>
@@ -67,7 +67,7 @@ Experience how **RaktKhoj** eliminates manual WhatsApp forwarding chaos by check
 4. [The Solution: Two-Stage Active Cascade Engine](#-the-solution-two-stage-active-cascade-engine)
 5. [Notification & Dispatch Ecosystem](#-notification--dispatch-ecosystem)
 6. [Core Features & Capabilities](#-core-features--capabilities)
-7. [Architectural Comparison](#-architectural-comparison)
+7. [Workflow Approach Comparison](#-workflow-approach-comparison)
 8. [System Architecture (Research Paper Specification)](#-system-architecture-research-paper-specification)
    - [Publication-Grade Architecture Diagram](#publication-grade-architecture-diagram)
    - [End-to-End Emergency Lifecycle Sequence Diagram](#end-to-end-emergency-lifecycle-sequence-diagram)
@@ -81,7 +81,7 @@ Experience how **RaktKhoj** eliminates manual WhatsApp forwarding chaos by check
 12. [REST API Reference](#-rest-api-reference)
 13. [Local Setup & Development Guide](#-local-setup--development-guide)
 14. [Future Roadmap & Research Directions](#-future-roadmap--research-directions)
-15. [Academic Citation](#-academic-citation)
+15. [Citation](#-citation)
 16. [License & Acknowledgments](#-license--acknowledgments)
 
 ---
@@ -139,11 +139,12 @@ RaktKhoj employs an enterprise-grade, asynchronous **Notification Outbox** archi
 | Channel | Current Status | Primary Operational Responsibility | Technical Mechanism |
 | :--- | :--- | :--- | :--- |
 | **Telegram Bot** | **Active & Live** | **Real-Time Notification Confirmation & Dispatch**<br>• Urgent alert delivery with hospital & distance details<br>• Interactive inline buttons: `❤️ I'm Available` / `❌ Not Available`<br>• Donor status checking (`/status`), linking (`/start <token>`), and unlinking (`/unlink`) | Telegram Bot API (`sendPhoto`, `sendMessage`, `inline_keyboard`, Long Polling & Webhooks) |
-| **FCM (Firebase Cloud Messaging)** | **Active & Live** | **OTP Delivery & High-Priority Device Wakeups**<br>• Cryptographic phone verification OTP dispatch<br>• Heads-up emergency device notifications (Data + Notification payloads)<br>• Background service worker push triggers on PWA | Firebase Admin SDK v14, Web Push Protocol via VAPID keys |
+| **FCM (Firebase Cloud Messaging)** | **Active & Live** | **Web Push Alerts & Optional Device OTP Push**<br>• High-priority emergency donor alerts (Accept / Decline action buttons)<br>• Optional push delivery of verification OTPs when the requesting device supplies an `fcmToken`<br>• Background service worker push triggers on PWA | Firebase Admin SDK v14, Web Push Protocol via VAPID keys |
+| **SMS / OTP Provider** | **Active & Configurable** | **Phone Verification OTP Delivery**<br>• Dispatches phone verification OTPs via `ProductionSmsProvider` (`OTP_PROVIDER_API_KEY`, `FAST2SMS_API_KEY`, or `TWILIO_AUTH_TOKEN`), with `DevOtpProvider` in local development (and optional Firebase Phone Auth on client)<br>• FCM itself delivers push notifications rather than SMS | `apps/api/src/services/otp-service.ts` (`POST /api/v1/auth/otp/send`) |
 | **WhatsApp Cloud API** | **Roadmap Integration** | **Omnichannel Outbound Outreach (Future Scale)**<br>• Interactive WhatsApp Template messages with quick-reply buttons<br>• Bi-directional webhook verification and status receipts | Meta WhatsApp Business Graph API (Designed in [`apps/api/src/services/mock-store.ts`](apps/api/src/services/mock-store.ts)) |
 
 > [!NOTE]
-> **Telegram + FCM Strategy**: Using Telegram for notification confirmations eliminates per-SMS telecommunication gateway costs and bypasses DND (Do Not Disturb) blocking during night-time emergencies. FCM delivers verification OTPs and high-priority push alerts directly to the user's browser or mobile device.
+> **Telegram + FCM + SMS Strategy**: Using Telegram and FCM Web Push for emergency donor alerts avoids per-SMS costs on outbound cascades and bypasses DND (Do Not Disturb) filtering. Phone verification OTPs are dispatched via the configured SMS provider (`otp-service.ts`), with an optional FCM push mirror when the requesting device provides an `fcmToken`.
 
 ---
 
@@ -153,9 +154,13 @@ RaktKhoj employs an enterprise-grade, asynchronous **Notification Outbox** archi
 - Bounded donor batch query ($N \le 50$) with a server-enforced $50\text{ km}$ maximum radius cap.
 - Automatic escalation from institutional stock to nearby community donors.
 
-### 2. 🧬 Medically Accurate RBC & Component Compatibility
-- Programmed according to clinical transfusion standards.
-- Supports **Whole Blood**, **Packed Red Blood Cells (PRBC)**, **Fresh Frozen Plasma (FFP)**, and **Platelets**, with an instant **Component Quick-Switch Bar** on blood bank search results.
+### 2. 🧬 Component-Specific Compatibility Rules
+- Separate compatibility matrices are enforced per requested component in `packages/shared/src/blood-compatibility.ts`:
+  - **Packed Red Blood Cells (`PRBC`)**: Uses the standard RBC antigen compatibility matrix (`O-` universal RBC donor; `AB+` universal RBC recipient).
+  - **Whole Blood (`whole_blood`)**: Requires identical ABO group with compatible Rh factor (`O-` / `O+` to `O+`, `A-` / `A+` to `A+`, etc.) due to donor plasma antibodies.
+  - **Fresh Frozen Plasma (`FFP`) & Platelets (`platelets`)**: Follow inverse ABO plasma rules (`AB` donors lack anti-A/anti-B antibodies; `O` recipients can receive plasma from all ABO groups).
+- An instant **Component Quick-Switch Bar** lets seekers switch between components on blood bank search results.
+- Final transfusion suitability and cross-matching always remain subject to licensed blood-centre or hospital confirmation.
 
 ### 3. 🗺️ Interactive Radar, QR SOS & Donation Camps
 - Built with [Leaflet](https://leafletjs.com/) and OpenStreetMap.
@@ -169,7 +174,7 @@ RaktKhoj employs an enterprise-grade, asynchronous **Notification Outbox** archi
 - **Close Token (`requestCloseToken`)**: Allows one-click cancellation once blood is acquired, immediately halting all outbound donor notifications and redirecting cleanly.
 - **Donor Token (`donorResponseToken`)**: Secure one-time capability allowing donors to accept or decline directly from Telegram or Push without signing in.
 - **Phone numbers remain strictly hidden** until a donor explicitly clicks **Accept**.
-- **Donor Dashboard**: Instant **Certificate of Appreciation (PDF)** download (`jspdf`), Telegram/FCM linkage management, and permanent one-click account deletion (`DELETE /api/v1/donors/profile/:id`).
+- **Donor Dashboard**: When a donation is verified/fulfilled, donors can download a platform-issued **Certificate of Appreciation (PDF)** (`jspdf`) from their donation history (distinct from a medical or blood-centre-issued donation record), manage Telegram/FCM linkage, and permanently delete their account (`DELETE /api/v1/donors/profile/:id`).
 
 ### 5. 🌐 Offline-First PWA (Progressive Web App)
 - Instant installation on Android, iOS, Windows, and macOS with zero app store overhead.
@@ -182,18 +187,20 @@ RaktKhoj employs an enterprise-grade, asynchronous **Notification Outbox** archi
 
 ---
 
-## 🏆 Architectural Comparison
+## 🏆 Workflow Approach Comparison
 
-| Feature / Capability | Traditional Blood Banks | WhatsApp / Social Media Groups | Typical Blood Apps | **RaktKhoj (रक्तखोज)** |
+The table below contrasts common emergency blood coordination workflows with RaktKhoj's implemented architecture (not independently benchmarked industry metrics):
+
+| Workflow Dimension | Traditional Blood Banks | Ad-Hoc Social / Messaging Groups | Typical Directory Apps | **RaktKhoj (रक्तखोज)** |
 | :--- | :---: | :---: | :---: | :---: |
-| **Coordination Model** | Manual Phone Inquiries | Ad-Hoc Message Forwarding | Static Directory / App Search | **Automated Async Outbox Cascade** |
-| **Inventory Verification** | Manual Phone Inquiries | None | Periodic / Manual Updates | **PostgreSQL + eRaktKosh Proxy (15m Redis Cache)** |
-| **Matching Intelligence** | Exact Group Only | Human Guesswork | Radius Only | **RBC Compatibility + Geodesic Bounding Box** |
-| **Donor Privacy Protection** | Paper Registers | Publicly Exposed Phone Numbers | Account-Gated Directory | **Capability Token Locking (HMAC-SHA256)** |
-| **Notification Channels** | None | Manual Forwarding | Single-Channel Push | **Parallel Telegram Bot + FCM Web Push** |
-| **Installation Friction** | Physical Presence Required | Requires Messaging App | Native App Store Download | **Installable Web PWA (No App Store)** |
-| **Spam / Duplicate Mitigation** | Manual | Unbounded Message Forwards | Manual Close | **Atomic Request Closure & 3h TTL Expiry** |
-| **Language Inclusivity** | Regional | Unstructured | Usually English Only | **Full English & Hindi (`next-intl`)** |
+| **Coordination Model** | Manual phone inquiries | Unstructured message forwarding | Directory / manual lookup | **Automated async outbox cascade** |
+| **Inventory Discovery** | Direct phone verification | None | Varies by platform | **Latest available eRaktKosh stock (15m Redis cache) + DB** |
+| **Matching Logic** | Exact group inquiry | Human guesswork | Radius-based | **Component-specific compatibility + geodesic box** |
+| **Donor Contact Privacy** | Offline registers | Publicly exposed phone numbers | Platform-managed | **Capability token gating (HMAC-SHA256)** |
+| **Notification Delivery** | None | Manual forwarding | App push | **Parallel Telegram Bot + FCM Web Push** |
+| **Access Model** | Physical visit / phone | Messaging app required | Native app download | **Installable Web PWA** |
+| **Request Lifecycle** | Manual | Unbounded stale forwards | Manual close | **Atomic close token & 3h TTL expiry** |
+| **Language Support** | Regional | Unstructured | Varies by app | **English & Hindi (`next-intl`)** |
 
 ---
 
@@ -218,7 +225,7 @@ RaktKhoj employs an enterprise-grade, asynchronous **Notification Outbox** archi
 
 ![RaktKhoj Blood Request Finite State Machine](docs/media/diagrams/request-state-machine.svg)
 
-> **State Semantics:** In the backend state machine (`apps/api/src/services/request-service.ts`), `fulfilled` marks either a confirmed Stage 1 blood bank match or a Stage 2 donor acceptance with contact unlocked in the Waiting Room. If an accepted donor subsequently declines, the request transitions back to `donors_notified`. Both `cancelled` and `expired` (3-hour TTL) are terminal states.
+> **State Semantics:** The backend preserves six states (`searching`, `bank_found`, `donors_notified`, `fulfilled`, `cancelled`, `expired`) in `apps/api/src/services/request-service.ts`. Currently, `fulfilled` represents either a confirmed Stage 1 blood bank match or Stage 2 donor acceptance with contact unlocked in the Waiting Room — **not** proof of a completed physical donation or transfusion. If an accepted donor subsequently declines, the request transitions back to `donors_notified`. Both `cancelled` and `expired` (3-hour TTL) are terminal states.
 
 </details>
 
@@ -267,7 +274,7 @@ $$\mathcal{C}_{\text{RBC}}(R) = \{ D \in \mathcal{G} \mid \text{Antigens}(D) \su
 | **AB-** | AB- | $\{ \text{AB-}, \text{A-}, \text{B-}, \text{O-} \}$ | Compatible with AB-, AB+ |
 | **AB+** | AB+ | $\{ \text{AB+}, \text{AB-}, \text{A+}, \text{A-}, \text{B+}, \text{B-}, \text{O+}, \text{O-} \}$ | **Universal Recipient** |
 
-*Formulated in [`packages/shared/src/blood-compatibility.ts`](packages/shared/src/blood-compatibility.ts). Note: Plasma (`FFP`) compatibility follows inverse ABO antibody rules in clinical transfusion, while Whole Blood and Packed Red Blood Cells (`PRBC`) follow the RBC antigen compatibility matrix above.*
+*Formulated in [`packages/shared/src/blood-compatibility.ts`](packages/shared/src/blood-compatibility.ts). The matrix above applies specifically to **Packed Red Blood Cells (`PRBC`)**. **Whole Blood** enforces identical ABO group with compatible Rh factor (`WHOLE_BLOOD_COMPATIBILITY`), while **Fresh Frozen Plasma (`FFP`)** and **Platelets** follow inverse ABO plasma rules (`PLASMA_COMPATIBILITY` / `PLATELET_COMPATIBILITY`). Final transfusion suitability is always subject to licensed blood-centre or hospital confirmation.*
 
 ---
 
@@ -337,12 +344,12 @@ All requests and responses use JSON format with standard HTTP status codes.
 | Method | Endpoint | Description | Auth / Scope |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/health` | System health, uptime & DB status | Public |
-| `GET` | `/api/v1/blood-banks/search` | Search licensed banks with live stock | Public (`lat`, `lng`, `radiusKm`, `bloodGroup`) |
+| `GET` | `/api/v1/blood-banks/search` | Search licensed banks with latest available stock | Public (`lat`, `lng`, `radiusKm`, `bloodGroup`) |
 | `GET` | `/api/v1/blood-banks/states` | Master list of Indian states | Public |
 | `GET` | `/api/v1/blood-banks/districts/:state` | District list for given state | Public |
 | `GET` | `/api/v1/camps` | Discover upcoming blood donation camps | Public |
-| `POST` | `/api/v1/auth/send-otp` | Trigger verification OTP via FCM/SMS | Rate Limited (Phone Number) |
-| `POST` | `/api/v1/auth/verify-otp` | Verify OTP and receive `verificationTicket` | Public (Phone + OTP Code) |
+| `POST` | `/api/v1/auth/otp/send` | Trigger verification OTP (SMS provider + optional FCM push) | Rate Limited (Phone Number) |
+| `POST` | `/api/v1/auth/otp/verify` | Verify OTP and receive `verificationTicket` | Public (Phone + OTP Code) |
 | `POST` | `/api/v1/donors/register` | Register verified donor profile | `verificationTicket` required |
 | `DELETE` | `/api/v1/donors/profile/:id` | Permanently delete donor account & tokens | Donor Session / Token |
 | `POST` | `/api/v1/requests` | Create emergency blood request | Public / Verified Phone |
@@ -423,17 +430,16 @@ bun run dev
 
 ---
 
-## 📄 Academic Citation
+## 📄 Citation
 
-If you use RaktKhoj, its algorithms, or architectural models in your research, thesis, or academic publication, please cite this work as follows:
+If you reference or build upon RaktKhoj in your work, please use the software citation below (also provided in [`CITATION.cff`](CITATION.cff)):
 
 ```bibtex
-@article{raktkhoj2026,
-  title={RaktKhoj: An Autonomous Two-Stage Cascading Routing Engine and Cryptographic Capability Architecture for Emergency Blood Logistics},
-  author={RaktKhoj Engineering Team},
-  journal={International Journal of Healthcare Information Systems and Telemedicine},
+@software{raktkhoj2026,
+  title={RaktKhoj (RaktSetu): Emergency Blood Discovery and Cascading Donor Routing Engine},
+  author={{RaktKhoj Contributors}},
   year={2026},
-  publisher={RaktKhoj Open Initiative},
+  version={1.0.0},
   url={https://github.com/Ganesh07A/raktsetu}
 }
 ```
