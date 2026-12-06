@@ -1039,8 +1039,28 @@ export function RequestWizard() {
                 <div className="pt-2">
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       setLocationError(null);
+                      try {
+                        if (typeof window !== 'undefined' && sessionStorage.getItem('raktkhoj_location_allowed') === '1') {
+                          requestDeviceLocation(locationType);
+                          return;
+                        }
+                        if (typeof navigator !== 'undefined' && navigator.permissions?.query) {
+                          const perm = await navigator.permissions.query({ name: 'geolocation' });
+                          if (perm.state === 'granted') {
+                            try {
+                              sessionStorage.setItem('raktkhoj_location_allowed', '1');
+                            } catch {
+                              // ignore storage errors
+                            }
+                            requestDeviceLocation(locationType);
+                            return;
+                          }
+                        }
+                      } catch {
+                        // fall back to showing modal if permissions API is unsupported
+                      }
                       setShowLocationModal(true);
                     }}
                     className="w-full flex items-center justify-center gap-2 h-11 rounded-xl border border-rose-200 bg-rose-50/50 text-rose-700 text-sm font-semibold hover:bg-rose-50 transition-colors"
@@ -1075,7 +1095,7 @@ export function RequestWizard() {
                       <MapPin className="w-5 h-5 fill-sky-400 text-slate-900" />
                     </div>
                     <div className="text-sm font-semibold leading-snug">
-                      <span className="font-bold">raktkhoj.org</span> wants to use your device&apos;s location
+                      <span className="font-bold">RaktKhoj</span> wants to use your device&apos;s location
                     </div>
                   </div>
 
@@ -1136,7 +1156,14 @@ export function RequestWizard() {
                   <div className="mt-5 space-y-2">
                     <button
                       type="button"
-                      onClick={() => requestDeviceLocation('precise')}
+                      onClick={() => {
+                        try {
+                          sessionStorage.setItem('raktkhoj_location_allowed', '1');
+                        } catch {
+                          // ignore storage errors
+                        }
+                        requestDeviceLocation(locationType);
+                      }}
                       disabled={isLocating}
                       className="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-semibold text-slate-100 flex items-center justify-center gap-2"
                     >
