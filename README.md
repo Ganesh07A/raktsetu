@@ -1,42 +1,88 @@
-# 🩸 RaktKhoj (रक्तखोज)
-### *Next-Generation Autonomous Emergency Blood Discovery & Cascading Routing Engine*
+<div align="center">
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue?logo=typescript)](https://www.typescriptlang.org/)
-[![Turborepo](https://img.shields.io/badge/Monorepo-Turborepo-EF4444?logo=turborepo)](https://turbo.build/repo)
-[![Bun](https://img.shields.io/badge/Runtime-Bun%201.2+-fbf0df?logo=bun)](https://bun.sh/)
-[![Next.js 16](https://img.shields.io/badge/Frontend-Next.js%2016%20App%20Router-black?logo=next.js)](https://nextjs.org/)
-[![Hono.js](https://img.shields.io/badge/Backend-Hono.js-E36002?logo=hono)](https://hono.dev/)
-[![Drizzle ORM](https://img.shields.io/badge/ORM-Drizzle-C5F74F?logo=drizzle)](https://orm.drizzle.team/)
-[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL%20%2F%20Supabase-336791?logo=postgresql)](https://www.postgresql.org/)
-[![Telegram Bot API](https://img.shields.io/badge/Dispatch-Telegram%20Bot%20API-2CA5E0?logo=telegram)](https://core.telegram.org/bots/api)
-[![Firebase Cloud Messaging](https://img.shields.io/badge/OTP%20%26%20Push-FCM-FFCA28?logo=firebase)](https://firebase.google.com/docs/cloud-messaging)
-[![PWA Ready](https://img.shields.io/badge/PWA-Offline--First-5A0FC8)](https://web.dev/progressive-web-apps/)
+# 🩸 RaktKhoj (रक्तखोज)
+
+### *Autonomous Emergency Blood Discovery & Two-Stage Cascading Donor Routing Engine*
+
+**Bridging the fatal time gap between blood seekers, licensed blood banks, and verified voluntary donors.**
+
+[![Live App](https://img.shields.io/badge/Live%20App-raktsetu--six.vercel.app-dc2626?style=for-the-badge&logo=vercel)](https://raktsetu-six.vercel.app)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+[![PWA Ready](https://img.shields.io/badge/PWA-Offline--First-5A0FC8?style=for-the-badge)](https://web.dev/progressive-web-apps/)
+
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Turborepo](https://img.shields.io/badge/Monorepo-Turborepo-EF4444?logo=turborepo&logoColor=white)](https://turbo.build/repo)
+[![Bun](https://img.shields.io/badge/Runtime-Bun%201.2+-000000?logo=bun&logoColor=white)](https://bun.sh/)
+[![Next.js 16](https://img.shields.io/badge/Frontend-Next.js%2016-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![Hono.js](https://img.shields.io/badge/Backend-Hono.js-E36002?logo=hono&logoColor=white)](https://hono.dev/)
+[![Drizzle ORM](https://img.shields.io/badge/ORM-Drizzle-C5F74F?logo=drizzle&logoColor=black)](https://orm.drizzle.team/)
+[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL%20%2F%20Supabase-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Upstash Redis](https://img.shields.io/badge/Cache-Upstash%20Redis-00E9A3?logo=redis&logoColor=black)](https://upstash.com/)
+[![Telegram Bot API](https://img.shields.io/badge/Dispatch-Telegram%20Bot-2CA5E0?logo=telegram&logoColor=white)](https://core.telegram.org/bots/api)
+[![Firebase Cloud Messaging](https://img.shields.io/badge/Push%20%26%20OTP-Firebase%20FCM-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/docs/cloud-messaging)
+
+[🌐 Live Deployment](https://raktsetu-six.vercel.app) · [🎬 Watch Launch Reels](#-product-showcase--video-reels) · [🏛️ System Architecture](#-system-architecture-research-paper-specification) · [📡 API Reference](#-rest-api-reference) · [🛠️ Local Setup](#️-local-setup--development-guide)
+
+</div>
+
+---
+
+## 🎬 Product Showcase & Video Reels
+
+Experience how **RaktKhoj** eliminates manual WhatsApp forwarding chaos by checking live **eRaktKosh** institutional blood bank inventory first and cascading to nearby compatible donors over **FCM Web Push** and **Telegram Bot** in parallel.
+
+<table>
+  <tr>
+    <th width="50%">🎥 Product Launch Film (16:9 · 20s)</th>
+    <th width="50%">📱 Vertical Emergency Reel (9:16 · 30s)</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="docs/media/raktkhoj-launch-film.mp4" title="Watch RaktKhoj Product Launch Film (16:9)">
+        <img src="docs/media/raktkhoj-launch-poster.jpg" alt="RaktKhoj Product Launch Film Poster" width="100%" />
+      </a>
+      <br />
+      <sub><b>1920×1080 Landscape</b> · Live eRaktKosh discovery, Upstash Redis caching, dual-channel donor cascade, Express QR SOS &amp; Camps</sub>
+      <br />
+      <a href="docs/media/raktkhoj-launch-film.mp4"><b>▶ Watch / Download Launch Film (.mp4)</b></a>
+    </td>
+    <td align="center">
+      <a href="docs/media/raktkhoj-vertical-reel.mp4" title="Watch RaktKhoj Vertical Emergency Reel (9:16)">
+        <img src="docs/media/raktkhoj-vertical-poster.jpg" alt="RaktKhoj Vertical Emergency Reel Poster" width="60%" />
+      </a>
+      <br />
+      <sub><b>1080×1920 Vertical Reel</b> · Hospital emergency story, real-time Waiting Room unlock &amp; scannable SOS QR flow</sub>
+      <br />
+      <a href="docs/media/raktkhoj-vertical-reel.mp4"><b>▶ Watch / Download Vertical Reel (.mp4)</b></a>
+    </td>
+  </tr>
+</table>
 
 ---
 
 ## 📑 Table of Contents
-1. [Executive Summary: What is RaktKhoj?](#-what-is-raktkhoj)
-2. [The Healthcare Crisis: Problems We Face](#-the-healthcare-crisis-problems-we-face)
-3. [The Solution: Two-Stage Active Cascade Engine](#-the-solution-two-stage-active-cascade-engine)
-4. [Notification & Dispatch Ecosystem](#-notification--dispatch-ecosystem)
-5. [Core Features & Capabilities](#-core-features--capabilities)
-6. [Why RaktKhoj is the Best: Competitive Benchmark](#-why-raktkhoj-is-the-best-competitive-benchmark)
-7. [System Architecture (Research Paper Specification)](#-system-architecture-research-paper-specification)
+1. [Product Showcase & Video Reels](#-product-showcase--video-reels)
+2. [Executive Summary: What is RaktKhoj?](#-what-is-raktkhoj)
+3. [The Healthcare Crisis: Problems We Face](#-the-healthcare-crisis-problems-we-face)
+4. [The Solution: Two-Stage Active Cascade Engine](#-the-solution-two-stage-active-cascade-engine)
+5. [Notification & Dispatch Ecosystem](#-notification--dispatch-ecosystem)
+6. [Core Features & Capabilities](#-core-features--capabilities)
+7. [Why RaktKhoj is the Best: Competitive Benchmark](#-why-raktkhoj-is-the-best-competitive-benchmark)
+8. [System Architecture (Research Paper Specification)](#-system-architecture-research-paper-specification)
    - [Publication-Grade Architecture Diagram](#publication-grade-architecture-diagram)
    - [End-to-End Emergency Lifecycle Sequence Diagram](#end-to-end-emergency-lifecycle-sequence-diagram)
    - [Request Finite State Machine (FSM)](#request-finite-state-machine-fsm)
-8. [Mathematical Formulations & Core Algorithms](#-mathematical-formulations--core-algorithms)
+9. [Mathematical Formulations & Core Algorithms](#-mathematical-formulations--core-algorithms)
    - [Haversine Geodesic Computation](#1-haversine-geodesic-computation)
    - [Spatial Bounding Box Optimization](#2-spatial-bounding-box-optimization)
    - [Red Blood Cell (RBC) Compatibility Set Theory](#3-red-blood-cell-rbc-compatibility-set-theory)
-9. [Zero-Trust Security & Cryptographic Privacy Architecture](#-zero-trust-security--cryptographic-privacy-architecture)
-10. [Monorepo Structure & Technical Blueprint](#-monorepo-structure--technical-blueprint)
-11. [REST API Reference](#-rest-api-reference)
-12. [Local Setup & Development Guide](#-local-setup--development-guide)
-13. [Future Roadmap & Research Directions](#-future-roadmap--research-directions)
-14. [Academic Citation](#-academic-citation)
-15. [License & Acknowledgments](#-license--acknowledgments)
+10. [Zero-Trust Security & Cryptographic Privacy Architecture](#-zero-trust-security--cryptographic-privacy-architecture)
+11. [Monorepo Structure & Technical Blueprint](#-monorepo-structure--technical-blueprint)
+12. [REST API Reference](#-rest-api-reference)
+13. [Local Setup & Development Guide](#-local-setup--development-guide)
+14. [Future Roadmap & Research Directions](#-future-roadmap--research-directions)
+15. [Academic Citation](#-academic-citation)
+16. [License & Acknowledgments](#-license--acknowledgments)
 
 ---
 
@@ -98,7 +144,7 @@ flowchart LR
 
 ### 1. Stage 1: Institutional Discovery (Licensed Blood Banks)
 - Instantly queries licensed regional blood banks within a customizable radius (**5 km, 10 km, 50 km**).
-- Integrates local database cache backed by a high-resilience **eRaktKosh scraper proxy** with a 15-minute time-to-live (TTL) cache.
+- Integrates local database cache backed by a high-resilience **eRaktKosh proxy** and a **15-minute Upstash Redis city cache** for sub-second repeat lookups.
 - If verified units exist, the seeker is routed directly to the bank with navigation coordinates, stock count, and direct helpline access.
 
 ### 2. Stage 2: Active Community Fallback (Volunteer Donor Cascade)
@@ -119,7 +165,7 @@ RaktKhoj employs an enterprise-grade, asynchronous **Notification Outbox** archi
 | :--- | :--- | :--- | :--- |
 | **Telegram Bot** | **Active & Live** | **Real-Time Notification Confirmation & Dispatch**<br>• Urgent alert delivery with hospital & distance details<br>• Interactive inline buttons: `❤️ I'm Available` / `❌ Not Available`<br>• Donor status checking (`/status`), linking (`/start <token>`), and unlinking (`/unlink`) | Telegram Bot API (`sendPhoto`, `sendMessage`, `inline_keyboard`, Long Polling & Webhooks) |
 | **FCM (Firebase Cloud Messaging)** | **Active & Live** | **OTP Delivery & High-Priority Device Wakeups**<br>• Cryptographic phone verification OTP dispatch<br>• Heads-up emergency device notifications (Data + Notification payloads)<br>• Background service worker push triggers on PWA | Firebase Admin SDK v12, Web Push Protocol via VAPID keys |
-| **WhatsApp Cloud API** | **Roadmap Integration** | **Omnichannel Outbound Outreach (Future Scale)**<br>• Interactive WhatsApp Template messages with quick-reply buttons<br>• Bi-directional webhook verification and status receipts | Meta WhatsApp Business Graph API (Designed in [`apps/api/src/services/mock-store.ts`](file:///d:/MEGA%20PROJECTS/raktsetu/apps/api/src/services/mock-store.ts)) |
+| **WhatsApp Cloud API** | **Roadmap Integration** | **Omnichannel Outbound Outreach (Future Scale)**<br>• Interactive WhatsApp Template messages with quick-reply buttons<br>• Bi-directional webhook verification and status receipts | Meta WhatsApp Business Graph API (Designed in [`apps/api/src/services/mock-store.ts`](apps/api/src/services/mock-store.ts)) |
 
 > [!NOTE]
 > **Telegram + FCM Strategy**: Using Telegram for notification confirmations eliminates per-SMS telecommunication gateway costs and bypasses DND (Do Not Disturb) blocking during night-time emergencies. FCM provides sub-second OTP verification directly to the user's browser or mobile device.
@@ -134,18 +180,21 @@ RaktKhoj employs an enterprise-grade, asynchronous **Notification Outbox** archi
 
 ### 2. 🧬 Medically Accurate RBC & Component Compatibility
 - Programmed according to clinical transfusion standards.
-- Supports **Red Blood Cells (RBC)**, **Whole Blood**, **Platelets**, and **Fresh Frozen Plasma (FFP)**.
+- Supports **Whole Blood**, **Packed Red Blood Cells (PRBC)**, **Fresh Frozen Plasma (FFP)**, and **Platelets**, with an instant **Component Quick-Switch Bar** on blood bank search results.
 
-### 3. 🗺️ Interactive Radar & Geolocation Mapping
+### 3. 🗺️ Interactive Radar, QR SOS & Donation Camps
 - Built with [Leaflet](https://leafletjs.com/) and OpenStreetMap.
 - Dynamic seeker epicenter pin, interactive blood bank inventory markers, and visual distance radii (5 km, 10 km, 50 km).
+- **Express QR SOS (`/sos`)**: Scannable hero QR code launches a streamlined full-viewport mobile emergency wizard for rapid hospital-bedside requests.
+- **Blood Donation Camps (`/camps`)**: Interactive camp discovery map, upcoming local drives, and direct camp registration.
 - Geolocation auto-detection with fallback manual State/District hierarchy selector covering all 28 states and 8 union territories of India.
 
-### 4. 🔒 Zero-Trust Cryptographic Privacy
-- **Seeker Token (`requestViewToken`)**: Grants access to real-time status without requiring an account.
-- **Close Token (`requestCloseToken`)**: Allows one-click cancellation once blood is acquired, immediately halting all outbound donor notifications.
+### 4. 🔒 Zero-Trust Cryptographic Privacy & Donor Self-Service
+- **Seeker Token (`requestViewToken`)**: Grants access to real-time Waiting Room status without requiring an account.
+- **Close Token (`requestCloseToken`)**: Allows one-click cancellation once blood is acquired, immediately halting all outbound donor notifications and redirecting cleanly.
 - **Donor Token (`donorResponseToken`)**: Secure one-time capability allowing donors to accept or decline directly from Telegram or Push without signing in.
 - **Phone numbers remain strictly hidden** until a donor explicitly clicks **Accept**.
+- **Donor Dashboard**: Instant **Certificate of Appreciation (PDF)** download (`jspdf`), Telegram/FCM linkage management, and permanent one-click account deletion (`DELETE /api/v1/donors/profile/:id`).
 
 ### 5. 🌐 Offline-First PWA (Progressive Web App)
 - Instant installation on Android, iOS, Windows, and macOS with zero app store overhead.
@@ -168,7 +217,7 @@ RaktKhoj employs an enterprise-grade, asynchronous **Notification Outbox** archi
 | **Donor Privacy Protection** | Paper Registers | **Zero Privacy** (Numbers blasted publicly) | Semi-Private | **100% Cryptographic Capability Token Locking** |
 | **Notification Reliability** | None | Manual Forwarding | Spammy Push Alerts | **Targeted Telegram Bot + FCM OTP Priority** |
 | **Installation Friction** | Physical Presence Required | Must Have App Installed | 50MB+ Native App Download | **Instant Lightweight PWA (< 1MB)** |
-| **Spam / Duplicate Mitigation** | Low | Very High (Old messages circulate for years) | Moderate | **Atomic Request Closure & 24h TTL Expiry** |
+| **Spam / Duplicate Mitigation** | Low | Very High (Old messages circulate for years) | Moderate | **Atomic Request Closure & 3h TTL Expiry** |
 | **Language Inclusivity** | English / Regional | Unstructured | Mostly English Only | **Full English & Hindi (`next-intl`)** |
 
 ---
@@ -407,9 +456,11 @@ RaktKhoj is built as a high-performance monorepo powered by **Turborepo** and **
 ├── apps/
 │   ├── web/                    # Next.js 16 App Router PWA
 │   │   ├── app/[locale]/       # Bilingual Internationalized Routes (en / hi)
-│   │   │   ├── search/         # Emergency Discovery & Leaflet Radar
+│   │   │   ├── search/         # Emergency Discovery & Component Quick-Switch
+│   │   │   ├── sos/            # Express Mobile QR SOS Flow
+│   │   │   ├── camps/          # Blood Donation Camps Map & Registration
 │   │   │   ├── request/[id]/   # Live Seeker Waiting Room
-│   │   │   ├── donor/          # 5-Step Donor Registration & Telegram Dashboard
+│   │   │   ├── donor/          # 5-Step Donor Registration, Dashboard & PDF Certificate
 │   │   │   └── offline/        # Emergency Offline-First Directory Screen
 │   │   ├── components/         # Leaflet Map, Telegram Connect, Push Opt-in
 │   │   └── public/sw.js        # High-resilience Service Worker caching
@@ -446,9 +497,11 @@ All requests and responses use JSON format with standard HTTP status codes.
 | `GET` | `/api/v1/blood-banks/search` | Search licensed banks with live stock | Public (`lat`, `lng`, `radiusKm`, `bloodGroup`) |
 | `GET` | `/api/v1/blood-banks/states` | Master list of Indian states | Public |
 | `GET` | `/api/v1/blood-banks/districts/:state` | District list for given state | Public |
+| `GET` | `/api/v1/camps` | Discover upcoming blood donation camps | Public |
 | `POST` | `/api/v1/auth/send-otp` | Trigger verification OTP via FCM/SMS | Rate Limited (Phone Number) |
 | `POST` | `/api/v1/auth/verify-otp` | Verify OTP and receive `verificationTicket` | Public (Phone + OTP Code) |
 | `POST` | `/api/v1/donors/register` | Register verified donor profile | `verificationTicket` required |
+| `DELETE` | `/api/v1/donors/profile/:id` | Permanently delete donor account & tokens | Donor Session / Token |
 | `POST` | `/api/v1/requests` | Create emergency blood request | Public / Verified Phone |
 | `GET` | `/api/v1/requests/:id` | Poll request status & unlocked donors | `requestViewToken` required |
 | `POST` | `/api/v1/requests/:id/close` | Cancel and close active request | `requestCloseToken` required |
@@ -468,8 +521,8 @@ All requests and responses use JSON format with standard HTTP status codes.
 
 ### 1. Clone & Install Dependencies
 ```bash
-git clone https://github.com/your-org/raktkhoj.git
-cd raktkhoj
+git clone https://github.com/Ganesh07A/raktsetu.git
+cd raktsetu
 
 # Install all monorepo dependencies using Bun
 bun install
@@ -538,7 +591,7 @@ If you use RaktKhoj, its algorithms, or architectural models in your research, t
   journal={International Journal of Healthcare Information Systems and Telemedicine},
   year={2026},
   publisher={RaktKhoj Open Initiative},
-  url={https://github.com/your-org/raktkhoj}
+  url={https://github.com/Ganesh07A/raktsetu}
 }
 ```
 
