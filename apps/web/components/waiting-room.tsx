@@ -389,64 +389,65 @@ export function WaitingRoom({ requestId, requestCloseToken, requestViewToken, in
       )}
       {/* Matched Blood Bank Card (Primary or Fallback) */}
       {showMatchedBankCard && request.matchedBankName && (
-        <section className="space-y-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/90 p-5 shadow-lg animate-in fade-in duration-300">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Building2 className="h-6 w-6 text-emerald-700" />
-              <h2 className="text-lg font-black text-emerald-950">
-                {hasBankStock
-                  ? (isHi ? '🏥 निकटतम ब्लड बैंक में स्टॉक उपलब्ध:' : '🏥 Blood Bank Stock Available:')
-                  : request.status === 'donors_notified'
-                    ? (isHi ? '🏥 वैकल्पिक ब्लड बैंक (रक्तदाताओं को अलर्ट जारी):' : '🏥 Matched Blood Bank Fallback (Donor Alerts Active):')
-                    : (isHi ? '🏥 संदर्भित ब्लड बैंक:' : '🏥 Matched Blood Bank:')}
-              </h2>
-            </div>
-            {request.status === 'donors_notified' && (
-              <p className="text-xs font-medium text-emerald-900">
-                {isHi
-                  ? 'पास के रक्तदाताओं को अलर्ट भेजे गए हैं। इस बीच आप वैकल्पिक सहायता के लिए नीचे दिए गए ब्लड बैंक से भी संपर्क कर सकते हैं।'
-                  : 'Nearby donors have been alerted. In parallel, you can contact this matched blood bank directly as a fallback.'}
-              </p>
-            )}
-          </div>
-          <Card className="border-emerald-300 bg-white shadow-sm">
-            <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <p className="text-base font-black text-slate-900">{request.matchedBankName}</p>
-                  <Badge variant="success" className="font-bold text-xs">
-                    {request.matchedBankVerificationStatus || 'Verified Stock'}
-                  </Badge>
-                </div>
-                {request.matchedBankAddress && (
-                  <p className="text-xs text-slate-600 font-medium">
-                    📍 {request.matchedBankAddress}
-                  </p>
-                )}
-                {request.matchedBankDistanceKm !== null && request.matchedBankDistanceKm !== undefined && (
-                  <p className="text-xs text-slate-600 font-medium">
-                    🚗 {request.matchedBankDistanceKm.toFixed(1)} km away from hospital
-                  </p>
-                )}
-                {request.matchedBankPhone && (
-                  <p className="text-sm font-black text-emerald-800 font-mono tracking-wide">
-                    {request.matchedBankPhone}
+        <section className="space-y-3 rounded-2xl border border-slate-200 border-l-4 border-l-sky-600 bg-white p-5 shadow-xs animate-in fade-in duration-300">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+                <Building2 className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                  {hasBankStock
+                    ? (isHi ? 'निकटतम ब्लड बैंक में स्टॉक उपलब्ध' : 'Blood Bank Stock Available')
+                    : request.status === 'donors_notified'
+                      ? (isHi ? 'वैकल्पिक ब्लड बैंक (रक्तदाताओं को अलर्ट जारी)' : 'Matched Blood Bank Fallback')
+                      : (isHi ? 'संदर्भित ब्लड बैंक' : 'Matched Blood Bank')}
+                </h2>
+                {request.status === 'donors_notified' && (
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {isHi
+                      ? 'पास के रक्तदाताओं को अलर्ट भेजे गए हैं। इस बीच आप इस ब्लड बैंक से भी संपर्क कर सकते हैं।'
+                      : 'Donor alerts are active. You can also contact this blood bank directly.'}
                   </p>
                 )}
               </div>
-              {request.matchedBankPhone && (
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <a
-                    href={`tel:${request.matchedBankPhone}`}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-black text-white hover:bg-emerald-700 shadow transition"
-                  >
-                    <PhoneCall className="h-4 w-4" />
-                    {isHi ? 'ब्लड बैंक को कॉल करें' : 'Call Blood Bank'}
-                  </a>
-                </div>
+            </div>
+            <Badge variant="outline" className="border-sky-200 bg-sky-50 text-sky-700 text-[11px] font-semibold shrink-0">
+              {request.matchedBankVerificationStatus === 'source_reported'
+                ? (isHi ? 'eRaktKosh रिपोर्टेड' : 'eRaktKosh Reported')
+                : (request.matchedBankVerificationStatus || 'Verified')}
+            </Badge>
+          </div>
+          <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center">
+            <div className="space-y-1">
+              <p className="text-sm sm:text-base font-bold text-slate-900">{request.matchedBankName}</p>
+              {request.matchedBankAddress && (
+                <p className="flex items-start gap-1.5 text-xs text-slate-600 font-medium">
+                  <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0 mt-0.5" />
+                  <span>{request.matchedBankAddress}</span>
+                </p>
               )}
-            </CardContent>
-          </Card>
+              {request.matchedBankDistanceKm !== null && request.matchedBankDistanceKm !== undefined && (
+                <p className="text-xs text-slate-500 font-medium pl-5">
+                  {request.matchedBankDistanceKm.toFixed(1)} km away from hospital
+                </p>
+              )}
+              {request.matchedBankPhone && (
+                <p className="text-sm font-semibold text-slate-800 font-mono tracking-wide pl-5">
+                  {request.matchedBankPhone}
+                </p>
+              )}
+            </div>
+            {request.matchedBankPhone && (
+              <a
+                href={`tel:${request.matchedBankPhone}`}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-slate-800 transition shrink-0"
+              >
+                <PhoneCall className="h-4 w-4" />
+                {isHi ? 'कॉल करें' : 'Call Blood Bank'}
+              </a>
+            )}
+          </div>
         </section>
       )}
 
