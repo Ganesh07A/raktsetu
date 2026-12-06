@@ -90,29 +90,17 @@ Experience how **RaktKhoj** eliminates manual WhatsApp forwarding chaos by check
 
 **RaktKhoj (रक्तखोज)** is a mission-critical, sub-second emergency blood discovery and automated routing Progressive Web Application (PWA) designed to eliminate preventable mortality during the critical **"Golden Hour"** of medical emergencies.
 
-Unlike traditional static donor directories or ad-hoc social media messaging chains, RaktKhoj functions as an **autonomous, privacy-preserving routing engine**. When an emergency occurs, it coordinates institutional stock lookup with an automated volunteer donor cascade, utilizing real-time geographic proximity, precise Red Blood Cell (RBC) antigen compatibility, and guaranteed cryptographic contact locking.
+Unlike traditional static donor directories or ad-hoc social media messaging chains, RaktKhoj functions as an **autonomous, privacy-preserving routing engine**. When an emergency occurs, it coordinates institutional stock lookup with an automated volunteer donor cascade, utilizing real-time geographic proximity, precise Red Blood Cell (RBC) and blood component compatibility, and cryptographic contact locking.
 
-```
-                                  RAKTKHOJ CORE MOTTO
-   "Bridging the fatal time gap between blood seekers, blood banks, and verified voluntary donors."
-```
+> **RaktKhoj Core Mission:** *Bridging the fatal time gap between blood seekers, licensed blood banks, and verified voluntary donors.*
 
 ---
 
 ## ⚠️ The Healthcare Crisis: Problems We Face
 
-Every 2 seconds, someone in India requires blood. Over 12,000 people die daily due to delayed availability of compatible blood and platelets. The current landscape is plagued by systemic bottlenecks:
+Every 2 seconds, someone in India requires blood. The current emergency blood discovery landscape is slowed by five systemic bottlenecks:
 
-```mermaid
-flowchart TD
-    subgraph Bottlenecks["Critical Blood Logistics Bottlenecks"]
-        B1["⚠️ Information Black Hole<br>No unified, live visibility into real-time hospital & blood bank reserves"]
-        B2["⏳ The Golden Hour Drain<br>Family members waste 2-6 hours calling inactive phone directories"]
-        B3["📢 Social Media Chaos<br>Unstructured WhatsApp/Twitter broadcasts cause panic and duplicate donors"]
-        B4["🛡️ Donor Burnout & Privacy Abuse<br>Donors get spammed months after emergencies; contact numbers leaked online"]
-        B5["📉 High Donor Drop-Out<br>Lack of instant confirmation channels and complicated app download barriers"]
-    end
-```
+![Critical Blood Logistics Bottlenecks Solved by RaktKhoj](docs/media/diagrams/healthcare-problem.svg)
 
 ### The 5 Systemic Failures:
 1. **Severe Inventory Fragmentation**: Government portals (such as eRaktKosh) update asynchronously; local private hospital banks maintain isolated siloes without standardized open APIs.
@@ -127,20 +115,7 @@ flowchart TD
 
 RaktKhoj resolves these bottlenecks through a **deterministic, two-stage cascading architecture**:
 
-```mermaid
-flowchart LR
-    Start([Emergency Blood Search Initiated]) --> Stg1["Stage 1: Institutional Discovery<br>(Licensed Blood Banks)"]
-    Stg1 --> CheckStock{Stock Available<br>within Radius?}
-    
-    CheckStock -- Yes --> Reserve["Instant Routing & Hospital Contact Unlocked"]
-    CheckStock -- No / Insufficient --> Stg2["Stage 2: Active Community Cascade<br>(Geo-Proximity Volunteer Pool)"]
-    
-    Stg2 --> MatchEngine["RBC Compatibility &<br>Haversine Filter"]
-    MatchEngine --> Dispatch["Multi-Channel Dispatch<br>(Telegram & FCM Push)"]
-    Dispatch --> WaitingRoom["Real-Time Seeker Waiting Room"]
-    WaitingRoom --> Accept["First Responsive Donor Confirmed"]
-    Accept --> SafeUnlock["Cryptographic Contact Unlock"]
-```
+![RaktKhoj Two-Stage Emergency Blood Discovery Workflow](docs/media/diagrams/two-stage-routing.svg)
 
 ### 1. Stage 1: Institutional Discovery (Licensed Blood Banks)
 - Instantly queries licensed regional blood banks within a customizable radius (**5 km, 10 km, 50 km**).
@@ -226,144 +201,26 @@ RaktKhoj employs an enterprise-grade, asynchronous **Notification Outbox** archi
 
 ### Publication-Grade Architecture Diagram
 
-```mermaid
-flowchart TD
-    classDef client fill:#fee2e2,stroke:#b91c1c,stroke-width:2px,color:#7f1d1d;
-    classDef edge fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f;
-    classDef core fill:#e0e7ff,stroke:#4338ca,stroke-width:2px,color:#312e81;
-    classDef data fill:#dcfce7,stroke:#15803d,stroke-width:2px,color:#14532d;
-    classDef external fill:#f3e8ff,stroke:#7e22ce,stroke-width:2px,color:#581c87;
-
-    subgraph ClientLayer["1. Presentation & Client Layer (Next.js 16 PWA)"]
-        UI_Seeker["Emergency Seeker Portal<br>• GPS & Leaflet Map Radar<br>• Real-time Waiting Room"]:::client
-        UI_Donor["Donor Dashboard & Portal<br>• 5-Step Registration<br>• Telegram Linkage Card"]:::client
-        SW["Service Worker (sw.js)<br>• Cache-First App Shell<br>• Offline Fallback /offline"]:::client
-    end
-
-    subgraph EdgeLayer["2. Gateway & Security Enforcement Layer"]
-        RateLimit["Sliding Window Rate Limiter<br>(Distributed PostgreSQL Backed)"]:::edge
-        SecurityStore["Capability Token Guard<br>(HMAC-SHA256 Token Verification)"]:::edge
-        CORS["Strict CORS & Security Headers<br>(HSTS, CSP, X-Frame-Options)"]:::edge
-    end
-
-    subgraph CoreLayer["3. Core Orchestration Engine (Hono.js on Bun)"]
-        Router["Hono.js Modular REST Router<br>/blood-banks | /donors | /requests | /telegram | /push"]:::core
-        Stage1["Stage 1 Engine: Institutional Discovery<br>• Geo-Radius Spatial Query<br>• eRaktKosh Scraper & 15m Cache"]:::core
-        Stage2["Stage 2 Engine: Volunteer Donor Cascade<br>• Bounding-Box Coordinate Filter<br>• Exact RBC Compatibility Engine<br>• 90/120 Day Cooldown Validator"]:::core
-        Outbox["Notification Outbox Worker<br>• Concurrent Worker Leasing<br>• Exponential Backoff & Retry<br>• Atomic State Machine Transitions"]:::core
-    end
-
-    subgraph NotificationLayer["4. Notification & Dispatch Pipeline"]
-        TG_Service["Telegram Bot Notifier<br>• Interactive Acceptance Callback<br>• Bot Commands (/start, /status, /unlink)"]:::external
-        FCM_Service["FCM Admin Engine<br>• High-Priority Device Wakeups<br>• Cryptographic OTP Delivery"]:::external
-        WA_Service["WhatsApp Cloud API Proxy<br>(Roadmap Omnichannel Outbound)"]:::external
-    end
-
-    subgraph PersistenceLayer["5. Distributed State & Storage (PostgreSQL / Supabase)"]
-        DB_Core[(Core Relational Schema<br>• users & donor_profiles<br>• blood_requests<br>• blood_banks & blood_stock)]:::data
-        DB_State[(Coordination & Security State<br>• donor_notifications<br>• telegram_subscriptions<br>• rate_limit_counters<br>• consumed_ticket_nonces)]:::data
-    end
-
-    subgraph ExternalSystems["6. External Health & Telecommunication Systems"]
-        GovGov["eRaktKosh Government Portal<br>(eraktkosh.mohfw.gov.in)"]:::external
-        TGApi["Telegram Bot Server"]:::external
-        FCMApi["Google Firebase Gateways"]:::external
-    end
-
-    %% Wiring
-    UI_Seeker --> EdgeLayer
-    UI_Donor --> EdgeLayer
-    SW -.-> UI_Seeker
-    EdgeLayer --> Router
-    Router --> Stage1
-    Router --> Stage2
-    Stage1 <--> GovGov
-    Stage1 <--> DB_Core
-    Stage2 <--> DB_Core
-    Stage2 --> Outbox
-    Outbox --> TG_Service
-    Outbox --> FCM_Service
-    Outbox --> WA_Service
-    TG_Service <--> TGApi
-    FCM_Service <--> FCMApi
-    Outbox <--> DB_State
-    RateLimit <--> DB_State
-    SecurityStore <--> DB_State
-```
+![RaktKhoj Six-Layer System Architecture](docs/media/diagrams/system-architecture.svg)
 
 ---
 
 ### End-to-End Emergency Lifecycle Sequence Diagram
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Seeker as 🏥 Emergency Seeker
-    participant PWA as 📱 RaktKhoj PWA
-    participant API as ⚙️ Hono.js API Server
-    participant Gov as 🏛️ eRaktKosh / Local DB
-    participant Outbox as 📬 Notification Outbox
-    participant TG as ✈️ Telegram Bot API
-    actor Donor as 🩸 Compatible Volunteer
-
-    Seeker->>PWA: Input Blood Group (e.g. B-), Hospital, GPS Location
-    PWA->>API: POST /api/v1/requests (Target Radius: 10km)
-    API->>Gov: Stage 1: Query Institutional Blood Bank Inventory
-    
-    alt Stock Available in Blood Bank
-        Gov-->>API: Stock Confirmed (e.g., City Blood Center: 4 Units)
-        API-->>PWA: Return Stage 1 Success (Directions, Stock, Contact)
-        PWA-->>Seeker: Display Verified Blood Bank Route
-    else No Institutional Stock Found
-        Gov-->>API: 0 Units Available in Radius
-        Note over API: Cascade Initiated to Stage 2: Community Donor Matcher
-        API->>API: Compute Bounding Box + Haversine + RBC Compatibility
-        API->>Outbox: Queue Matched Donors (status: pending, token generated)
-        API-->>PWA: Return requestViewToken + Enter Waiting Room
-        
-        loop Outbox Dispatch Worker
-            Outbox->>TG: Dispatch Emergency Alert with Inline Action Buttons
-            TG->>Donor: 🚨 URGENT: B- Blood needed at City Hospital (3.2 km away)
-        end
-        
-        Donor->>TG: Clicks "❤️ I'm Available"
-        TG->>API: Webhook/Callback Query (Update status: accepted)
-        API->>API: Transition Request to 'fulfilled'
-        
-        Seeker->>PWA: Polling / Waiting Room Auto-Refresh
-        PWA->>API: GET /api/v1/requests/:id (with requestViewToken)
-        API-->>PWA: Return Unlocked Donor Details (Name, Phone, Direct Call)
-        PWA-->>Seeker: Display Matched Donor Contact Card
-    end
-```
+![RaktKhoj End-to-End Emergency Lifecycle Sequence](docs/media/diagrams/emergency-lifecycle.svg)
 
 ---
 
-### Request Finite State Machine (FSM)
+<details>
+<summary><b>Technical Reference: Request Finite State Machine (FSM)</b> — click to expand exact persisted states &amp; transitions</summary>
 
-```mermaid
-stateDiagram-v2
-    [*] --> searching: Request Initiated (POST /api/v1/requests)
-    
-    searching --> bank_found: Verified Stock in Blood Bank
-    searching --> donors_notified: No Bank Stock; Cascade Dispatched
-    searching --> cancelled: Seeker Aborts Search (requestCloseToken)
-    searching --> expired: 24-Hour TTL Elapsed
-    
-    bank_found --> donors_notified: Bank Stock Depleted / Escalated
-    bank_found --> fulfilled: Units Acquired from Bank
-    bank_found --> cancelled: Cancelled by Seeker
-    bank_found --> expired: 24-Hour TTL Elapsed
-    
-    donors_notified --> fulfilled: First Donor Clicks "Accept"
-    donors_notified --> cancelled: Cancelled by Seeker
-    donors_notified --> expired: 24-Hour TTL Elapsed
-    
-    fulfilled --> donors_notified: Accepted Donor Declines Subsequently
-    fulfilled --> [*]: Transfer Completed
-    cancelled --> [*]: Closed
-    expired --> [*]: Expired
-```
+<br />
+
+![RaktKhoj Blood Request Finite State Machine](docs/media/diagrams/request-state-machine.svg)
+
+> **State Semantics:** In the backend state machine (`apps/api/src/services/request-service.ts`), `fulfilled` marks either a confirmed Stage 1 blood bank match or a Stage 2 donor acceptance with contact unlocked in the Waiting Room. If an accepted donor subsequently declines, the request transitions back to `donors_notified`. Both `cancelled` and `expired` (3-hour TTL) are terminal states.
+
+</details>
 
 ---
 
@@ -380,7 +237,7 @@ $$c = 2 \cdot \operatorname{atan2}\left(\sqrt{a}, \sqrt{1-a}\right)$$
 
 $$d = R \cdot c$$
 
-*Where $R = 6371\text{ km}$ (mean radius of Earth). Implemented in [`packages/shared/src/geo-utils.ts`](file:///d:/MEGA%20PROJECTS/raktsetu/packages/shared/src/geo-utils.ts).*
+*Where $R = 6371\text{ km}$ (mean radius of Earth). Implemented in [`packages/shared/src/geo-utils.ts`](packages/shared/src/geo-utils.ts).*
 
 ### 2. Spatial Bounding Box Optimization
 Directly computing the transcendental Haversine formula across thousands of database rows induces high CPU overhead. RaktKhoj applies an initial planar bounding box filter:
@@ -410,7 +267,7 @@ $$\mathcal{C}_{\text{RBC}}(R) = \{ D \in \mathcal{G} \mid \text{Antigens}(D) \su
 | **AB-** | AB- | $\{ \text{AB-}, \text{A-}, \text{B-}, \text{O-} \}$ | Compatible with AB-, AB+ |
 | **AB+** | AB+ | $\{ \text{AB+}, \text{AB-}, \text{A+}, \text{A-}, \text{B+}, \text{B-}, \text{O+}, \text{O-} \}$ | **Universal Recipient** |
 
-*Formulated in [`packages/shared/src/blood-compatibility.ts`](file:///d:/MEGA%20PROJECTS/raktsetu/packages/shared/src/blood-compatibility.ts).*
+*Formulated in [`packages/shared/src/blood-compatibility.ts`](packages/shared/src/blood-compatibility.ts). Note: Plasma (`FFP`) compatibility follows inverse ABO antibody rules in clinical transfusion, while Whole Blood and Packed Red Blood Cells (`PRBC`) follow the RBC antigen compatibility matrix above.*
 
 ---
 
@@ -418,26 +275,12 @@ $$\mathcal{C}_{\text{RBC}}(R) = \{ D \in \mathcal{G} \mid \text{Antigens}(D) \su
 
 RaktKhoj enforces a strict **Capability-Based Cryptographic Security** model designed to resist malicious crawling, denial-of-service, and donor data harvesting.
 
-```
-+--------------------------------------------------------------------------------------------------+
-|                                  CRYPTOGRAPHIC CAPABILITY MATRIX                                 |
-+----------------------+--------------------+--------------------+---------------------------------+
-| Token Name           | Generation Scope   | Target Endpoint    | Purpose & Security Guarantee    |
-+----------------------+--------------------+--------------------+---------------------------------+
-| requestViewToken     | Request Creation   | GET /requests/:id  | Grants read access to live      |
-|                      |                    |                    | status; masks donor phone until |
-|                      |                    |                    | accepted; bound to request UUID.|
-+----------------------+--------------------+--------------------+---------------------------------+
-| requestCloseToken    | Request Creation   | POST /requests/    | Single-use cancellation ticket; |
-|                      |                    | :id/close          | immediately terminates outbox.  |
-+----------------------+--------------------+--------------------+---------------------------------+
-| donorResponseToken   | Outbox Dispatch    | POST /push/respond | Deep-link capability for donor  |
-|                      |                    | & Telegram Action  | Accept/Decline; zero session.   |
-+----------------------+--------------------+--------------------+---------------------------------+
-| verificationTicket   | OTP Verification   | POST /donors/      | Single-use HMAC token with      |
-|                      |                    | register           | embedded nonce; prevents replay.|
-+----------------------+--------------------+--------------------+---------------------------------+
-```
+| Token Name | Generation Scope | Target Endpoint | Purpose & Security Guarantee |
+| :--- | :--- | :--- | :--- |
+| `requestViewToken` | Request Creation | `GET /api/v1/requests/:id` | Grants read access to live Waiting Room status; masks donor phone until accepted; bound to request UUID. |
+| `requestCloseToken` | Request Creation | `POST /api/v1/requests/:id/close` | Single-use cancellation ticket; immediately terminates pending outbox dispatches. |
+| `donorResponseToken` | Outbox Dispatch | `POST /api/v1/push/respond` & Telegram Action | Signed deep-link capability for donor Accept/Decline without requiring login. |
+| `verificationTicket` | OTP Verification | `POST /api/v1/donors/register` | Single-use HMAC token with embedded nonce; prevents replay attacks. |
 
 ### Privacy-by-Design Invariants:
 1. **No Public Donor Directory**: It is impossible for any user or bot to fetch a directory of donors or scrape telephone numbers.

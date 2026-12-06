@@ -1,0 +1,22 @@
+stateDiagram-v2
+    [*] --> searching: Request Initiated (POST /api/v1/requests)
+
+    searching --> bank_found: Matching Institutional Stock Found
+    searching --> donors_notified: No / Insufficient Bank Stock -> Cascade Dispatched
+    searching --> cancelled: Seeker Closes Search (requestCloseToken)
+    searching --> expired: 3-Hour TTL Elapsed (expiresAt <= now)
+
+    bank_found --> donors_notified: Escalate to Volunteer Donor Cascade
+    bank_found --> fulfilled: Institutional Route Confirmed
+    bank_found --> cancelled: Seeker Closes Search
+    bank_found --> expired: 3-Hour TTL Elapsed
+
+    donors_notified --> fulfilled: Donor Accepts (Contact Unlocked)
+    donors_notified --> cancelled: Seeker Closes Search
+    donors_notified --> expired: 3-Hour TTL Elapsed
+
+    fulfilled --> donors_notified: Accepted Donor Declines Subsequently
+    fulfilled --> cancelled: Seeker Closes Search
+    fulfilled --> [*]: Outcome Completed
+    cancelled --> [*]: Terminal State
+    expired --> [*]: Terminal State

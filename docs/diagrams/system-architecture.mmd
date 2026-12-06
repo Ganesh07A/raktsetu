@@ -1,0 +1,46 @@
+flowchart TD
+    subgraph Presentation["1. Presentation Layer"]
+        PWA["Next.js 16 PWA (App Router, EN/HI, Offline-First Service Worker, Leaflet Radar)"]
+    end
+
+    subgraph Gateway["2. Gateway & Security"]
+        HonoMW["Hono Middleware (CORS, Security Headers)"]
+        RateLimit["PostgreSQL Sliding-Window Rate Limiter"]
+        CapTokens["Capability Tokens (HMAC-SHA256 View, Close, Donor, OTP Tickets)"]
+    end
+
+    subgraph Core["3. Core Services (Hono.js on Bun)"]
+        BankDisc["Blood Bank Discovery"]
+        DonorMatch["Donor Matcher"]
+        CompatEngine["Compatibility Engine (RBC / Component Matrix)"]
+        Outbox["Notification Outbox Worker (Row Locking & Retries)"]
+    end
+
+    subgraph Notifications["4. Notification Layer"]
+        TG["Telegram Bot"]
+        FCM["Firebase Cloud Messaging (FCM)"]
+    end
+
+    subgraph Data["5. Data Layer"]
+        PG[("PostgreSQL / Supabase")]
+        Redis[("Upstash Redis (15m City Cache)")]
+    end
+
+    subgraph External["6. External Systems"]
+        ERakt["eRaktKosh"]
+        TGApi["Telegram API"]
+        Firebase["Firebase"]
+    end
+
+    PWA --> HonoMW --> RateLimit --> CapTokens
+    CapTokens --> BankDisc
+    CapTokens --> DonorMatch
+    DonorMatch --> CompatEngine
+    DonorMatch --> Outbox
+    BankDisc <--> Redis
+    BankDisc <--> ERakt
+    BankDisc <--> PG
+    DonorMatch <--> PG
+    Outbox <--> PG
+    Outbox --> TG <--> TGApi
+    Outbox --> FCM <--> Firebase

@@ -1,0 +1,12 @@
+flowchart LR
+    Start(["Emergency Blood Request"]) --> Stg1["Stage 1: eRaktKosh Blood Bank Discovery\n(Geo-Radius + 15m Upstash Redis Cache)"]
+    Stg1 --> CheckStock{"Matching Stock\nAvailable?"}
+
+    CheckStock -- "YES" --> BankFound["Show Available Blood Bank\n& Contact / Navigation Details"]
+    CheckStock -- "NO / INSUFFICIENT" --> Stg2["Stage 2: Compatible Volunteer\nDonor Matching"]
+
+    Stg2 --> GeoFilter["Geographic Filtering\n(Bounding Box + Haversine)"]
+    GeoFilter --> Dispatch["Parallel Dispatch:\nFCM Web Push + Telegram Bot"]
+    Dispatch --> Accept["Donor Accepts Request"]
+    Accept --> WaitingRoom["Waiting Room Updates"]
+    WaitingRoom --> SafeUnlock["Contact Access Unlocked"]
