@@ -721,9 +721,9 @@ export function RequestWizard() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex justify-center py-0 sm:py-6 px-0 sm:px-4">
+    <div className="fixed inset-0 z-50 bg-white sm:bg-slate-50 flex justify-center sm:py-6 sm:px-4 overflow-hidden">
       {/* Mobile Frame Container */}
-      <div className="w-full max-w-md bg-white min-h-screen sm:min-h-[840px] sm:rounded-3xl shadow-xl border-x border-slate-100 flex flex-col relative overflow-hidden font-sans pb-24">
+      <div className="w-full max-w-md bg-white h-[100dvh] sm:h-auto sm:max-h-[90vh] sm:rounded-3xl sm:shadow-xl sm:border border-slate-200 flex flex-col relative overflow-y-auto font-sans pb-24">
         
         {/* ========================================================================= */}
         {/* HEADER BAR (Except Fullscreen Screens) */}
