@@ -1,0 +1,42 @@
+sequenceDiagram
+    autonumber
+    actor Seeker as Emergency Seeker
+    participant PWA as RaktKhoj PWA
+    participant API as Hono API
+    participant Gov as eRaktKosh
+    participant Matcher as Donor Matching Engine
+    participant Outbox as Notification Outbox
+    participant FCM as FCM
+    participant TG as Telegram Bot
+    actor Donor as Volunteer Donor
+    participant WR as Waiting Room
+
+    Seeker->>PWA: Submit Blood Group, Component & GPS Location
+    PWA->>API: POST /api/v1/requests
+    API->>Gov: Stage 1: Query Institutional Blood Bank Stock
+
+    alt Matching Stock Available
+        Gov-->>API: Available Units & Blood Bank Details
+        API-->>PWA: Stage 1 Match (Bank Contact & Navigation)
+        PWA-->>Seeker: Display Matched Blood Bank Card
+    else No / Insufficient Stock
+        Gov-->>API: 0 Matching Units
+        API->>Matcher: Stage 2: Bounding Box + Haversine + RBC Compatibility
+        Matcher-->>API: Eligible Nearby Volunteer Donors
+        API->>Outbox: Enqueue Notification Jobs (pending + donorResponseToken)
+        API-->>PWA: Return requestViewToken & Open Waiting Room
+        PWA->>WR: Stream / Poll Live Request Status
+
+        par Parallel Multi-Channel Dispatch
+            Outbox->>FCM: Send Web Push (I'm Available / Not Available)
+            FCM->>Donor: High-Priority Push Notification
+        and
+            Outbox->>TG: Send Inline Alert (Accept & Share Contact)
+            TG->>Donor: Urgent Telegram Message
+        end
+
+        Donor->>TG: Tap "I'm Available" (or via FCM Action)
+        TG->>API: Callback / POST /api/v1/push/respond (accepted)
+        API->>WR: Update Request: Donor Response Received & Contact Unlocked
+        WR-->>Seeker: Unlock Donor Name, Phone & Call/WhatsApp Actions
+    end

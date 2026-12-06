@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 740" width="100%" role="img" aria-label="RaktKhoj End-to-End Emergency Lifecycle Sequence Diagram">
+  <defs>
+    <marker id="seq-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/>
+    </marker>
+    <marker id="seq-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="seq-arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="740" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0f172a">End-to-End Emergency Lifecycle Sequence</text>
+  <text x="32" y="59" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Parallel FCM + Telegram dispatch and privacy-gated contact unlock in the Waiting Room</text>
+  <line x1="32" y1="74" x2="1088" y2="74" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- 10 Participant Headers (x centers: 78, 184, 290, 396, 502, 608, 714, 820, 926, 1032) -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">
+    <rect x="32" y="90" width="92" height="36" rx="8" fill="#0f172a"/><text x="78" y="112" fill="#ffffff">Seeker</text>
+    <rect x="138" y="90" width="92" height="36" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/><text x="184" y="112" fill="#0f172a">PWA</text>
+    <rect x="244" y="90" width="92" height="36" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/><text x="290" y="112" fill="#991b1b">Hono API</text>
+    <rect x="350" y="90" width="92" height="36" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/><text x="396" y="112" fill="#0f172a">eRaktKosh</text>
+    <rect x="456" y="90" width="92" height="36" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/><text x="502" y="112" fill="#0f172a">Matcher</text>
+    <rect x="562" y="90" width="92" height="36" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/><text x="608" y="112" fill="#0f172a">Outbox</text>
+    <rect x="668" y="90" width="92" height="36" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/><text x="714" y="112" fill="#0f172a">FCM</text>
+    <rect x="774" y="90" width="92" height="36" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/><text x="820" y="112" fill="#0f172a">Telegram</text>
+    <rect x="880" y="90" width="92" height="36" rx="8" fill="#0f172a"/><text x="926" y="112" fill="#ffffff">Donor</text>
+    <rect x="986" y="90" width="98" height="36" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/><text x="1035" y="112" fill="#14532d">Waiting Room</text>
+  </g>
+
+  <!-- Lifelines -->
+  <g stroke="#cbd5e1" stroke-width="1.25" stroke-dasharray="4 4">
+    <line x1="78" y1="126" x2="78" y2="710"/>
+    <line x1="184" y1="126" x2="184" y2="710"/>
+    <line x1="290" y1="126" x2="290" y2="710"/>
+    <line x1="396" y1="126" x2="396" y2="710"/>
+    <line x1="502" y1="126" x2="502" y2="710"/>
+    <line x1="608" y1="126" x2="608" y2="710"/>
+    <line x1="714" y1="126" x2="714" y2="710"/>
+    <line x1="820" y1="126" x2="820" y2="710"/>
+    <line x1="926" y1="126" x2="926" y2="710"/>
+    <line x1="1035" y1="126" x2="1035" y2="710"/>
+  </g>
+
+  <!-- Step 1-3: Initial Request & Stage 1 -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#0f172a">
+    <line x1="78" y1="158" x2="178" y2="158" stroke="#0f172a" stroke-width="1.6" marker-end="url(#seq-arr)"/>
+    <text x="131" y="151" text-anchor="middle" font-weight="600">1. Blood Group &amp; GPS</text>
+
+    <line x1="184" y1="188" x2="284" y2="188" stroke="#0f172a" stroke-width="1.6" marker-end="url(#seq-arr)"/>
+    <text x="237" y="181" text-anchor="middle" font-weight="600">2. POST /requests</text>
+
+    <line x1="290" y1="218" x2="390" y2="218" stroke="#dc2626" stroke-width="1.6" marker-end="url(#seq-arr-red)"/>
+    <text x="343" y="211" text-anchor="middle" font-weight="600" fill="#991b1b">3. Stage 1 Stock Lookup</text>
+  </g>
+
+  <!-- ALT Box 1: Stock Available -->
+  <rect x="44" y="236" width="384" height="58" rx="8" fill="#f0fdf4" fill-opacity="0.7" stroke="#16a34a" stroke-width="1.25"/>
+  <rect x="44" y="236" width="136" height="20" rx="4" fill="#16a34a"/>
+  <text x="112" y="250" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">ALT: STOCK AVAILABLE</text>
+  <line x1="396" y1="276" x2="84" y2="276" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#seq-arr-green)"/>
+  <text x="240" y="269" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#14532d">4a. Return Matched Blood Bank Contact &amp; Directions</text>
+
+  <!-- ELSE: Stage 2 Donor Cascade -->
+  <rect x="44" y="308" width="1040" height="390" rx="10" fill="#f8fafc" fill-opacity="0.55" stroke="#e2e8f0" stroke-width="1.25"/>
+  <rect x="44" y="308" width="194" height="20" rx="4" fill="#dc2626"/>
+  <text x="141" y="322" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">ELSE: NO / INSUFFICIENT STOCK</text>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#0f172a">
+    <line x1="290" y1="350" x2="496" y2="350" stroke="#0f172a" stroke-width="1.6" marker-end="url(#seq-arr)"/>
+    <text x="396" y="343" text-anchor="middle" font-weight="600">4b. Match Geo + RBC Compatible Donors</text>
+
+    <line x1="502" y1="380" x2="602" y2="380" stroke="#0f172a" stroke-width="1.6" marker-end="url(#seq-arr)"/>
+    <text x="555" y="373" text-anchor="middle" font-weight="600">5. Enqueue Jobs</text>
+
+    <line x1="290" y1="410" x2="1029" y2="410" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#seq-arr)"/>
+    <text x="660" y="403" text-anchor="middle" font-weight="600" fill="#475569">6. Return requestViewToken &amp; Open Live Waiting Room</text>
+  </g>
+
+  <!-- PARALLEL DISPATCH BOX -->
+  <rect x="572" y="428" width="388" height="122" rx="8" fill="#fef2f2" fill-opacity="0.7" stroke="#dc2626" stroke-width="1.25"/>
+  <rect x="572" y="428" width="186" height="20" rx="4" fill="#991b1b"/>
+  <text x="665" y="442" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">PAR: PARALLEL DISPATCH</text>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#0f172a">
+    <line x1="608" y1="472" x2="708" y2="472" stroke="#dc2626" stroke-width="1.6" marker-end="url(#seq-arr-red)"/>
+    <line x1="714" y1="472" x2="920" y2="472" stroke="#dc2626" stroke-width="1.6" marker-end="url(#seq-arr-red)"/>
+    <text x="818" y="465" text-anchor="middle" font-weight="600" fill="#991b1b">7a. FCM Web Push (Available / Not Available)</text>
+
+    <line x1="572" y1="496" x2="960" y2="496" stroke="#fecaca" stroke-width="1" stroke-dasharray="3 3"/>
+
+    <line x1="608" y1="528" x2="814" y2="528" stroke="#dc2626" stroke-width="1.6" marker-end="url(#seq-arr-red)"/>
+    <line x1="820" y1="528" x2="920" y2="528" stroke="#dc2626" stroke-width="1.6" marker-end="url(#seq-arr-red)"/>
+    <text x="764" y="521" text-anchor="middle" font-weight="600" fill="#991b1b">7b. Telegram Alert (Accept &amp; Share Contact)</text>
+  </g>
+
+  <!-- Donor Response & Contact Unlock -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#0f172a">
+    <line x1="926" y1="582" x2="826" y2="582" stroke="#16a34a" stroke-width="1.75" marker-end="url(#seq-arr-green)"/>
+    <text x="876" y="575" text-anchor="middle" font-weight="700" fill="#14532d">8. Tap &quot;I'm Available&quot;</text>
+
+    <line x1="820" y1="612" x2="296" y2="612" stroke="#16a34a" stroke-width="1.75" marker-end="url(#seq-arr-green)"/>
+    <text x="558" y="605" text-anchor="middle" font-weight="600" fill="#14532d">9. Signed donorResponseToken Callback (status: accepted)</text>
+
+    <line x1="290" y1="642" x2="1029" y2="642" stroke="#16a34a" stroke-width="1.75" marker-end="url(#seq-arr-green)"/>
+    <text x="660" y="635" text-anchor="middle" font-weight="700" fill="#14532d">10. Update Waiting Room: Donor Response Received &amp; Contact Unlocked</text>
+
+    <line x1="1035" y1="674" x2="84" y2="674" stroke="#16a34a" stroke-width="1.75" stroke-dasharray="5 3" marker-end="url(#seq-arr-green)"/>
+    <text x="560" y="667" text-anchor="middle" font-weight="700" fill="#14532d">11. Unlock Donor Name, Phone &amp; Direct Call / WhatsApp</text>
+  </g>
+</svg>
