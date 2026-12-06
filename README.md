@@ -38,22 +38,18 @@ Experience how **RaktKhoj** reduces manual WhatsApp forwarding chaos by checking
   </tr>
   <tr>
     <td align="center">
-      <a href="docs/media/raktkhoj-launch-film.mp4" title="Watch RaktKhoj Product Launch Film (16:9)">
-        <img src="docs/media/raktkhoj-launch-poster.jpg" alt="RaktKhoj Product Launch Film Poster" width="100%" />
-      </a>
+      <img src="docs/media/raktkhoj-launch-film.gif" alt="RaktKhoj Product Launch Film" width="100%" />
       <br />
       <sub><b>1920×1080 Landscape</b> · Latest eRaktKosh discovery, 15m Upstash Redis city cache, parallel FCM + Telegram cascade, Express QR SOS &amp; Camps</sub>
       <br />
-      <a href="docs/media/raktkhoj-launch-film.mp4"><b>▶ Watch / Download Launch Film (.mp4)</b></a>
+      <a href="docs/media/raktkhoj-launch-film.mp4?raw=true"><b>⬇ Download Full 1080p MP4 (with audio)</b></a>
     </td>
     <td align="center">
-      <a href="docs/media/raktkhoj-vertical-reel.mp4" title="Watch RaktKhoj Vertical Emergency Reel (9:16)">
-        <img src="docs/media/raktkhoj-vertical-poster.jpg" alt="RaktKhoj Vertical Emergency Reel Poster" width="60%" />
-      </a>
+      <img src="docs/media/raktkhoj-vertical-reel.gif" alt="RaktKhoj Vertical Emergency Reel" width="60%" />
       <br />
       <sub><b>1080×1920 Vertical Reel</b> · Hospital emergency story, real-time Waiting Room unlock &amp; scannable SOS QR flow</sub>
       <br />
-      <a href="docs/media/raktkhoj-vertical-reel.mp4"><b>▶ Watch / Download Vertical Reel (.mp4)</b></a>
+      <a href="docs/media/raktkhoj-vertical-reel.mp4?raw=true"><b>⬇ Download Full 1080p MP4 (with audio)</b></a>
     </td>
   </tr>
 </table>
