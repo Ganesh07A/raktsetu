@@ -1,7 +1,7 @@
-# Project: RaktKhoj (रक्तखोज) — Emergency Blood Discovery & Routing Engine
+# Project: RaktSetu (रक्तसेतु) — Emergency Blood Discovery & Routing Engine
 
 ## Architecture Overview
-RaktKhoj is an emergency blood discovery and routing Progressive Web App (PWA) designed for medical emergencies in India. It operates a two-stage active routing engine:
+RaktSetu is an emergency blood discovery and routing Progressive Web App (PWA) designed for medical emergencies in India. It operates a two-stage active routing engine:
 1. **Stage 1 (Institutional)**: Queries nearby blood banks with real-time stock inventory (via local database + eRaktKosh proxy), sorted by distance.
 2. **Stage 2 (Community Fallback)**: If no blood banks or available stock exist within the selected radius (5 km, 10 km, 50 km), dynamically cascades to nearby compatible volunteer donors (enforcing ABO/Rh red blood cell compatibility matrix), triggers WhatsApp notifications with interactive quick-reply buttons (Accept/Decline), and displays accepted donor contact details in a real-time waiting room.
 
