@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🩸 RaktKhoj (रक्तखोज)
+# 🩸 RaktSetu (रक्तसेतु)
 
 ### *Autonomous Emergency Blood Discovery & Two-Stage Cascading Donor Routing Engine*
 
@@ -29,7 +29,7 @@
 
 ## 🎬 Product Showcase & Video Reels
 
-Experience how **RaktKhoj** reduces manual WhatsApp forwarding chaos by checking the **latest available eRaktKosh blood bank inventory** (cached per city for up to 15 minutes in Upstash Redis) first, and cascading to nearby compatible donors over **FCM Web Push** and **Telegram Bot** in parallel.
+Experience how **RaktSetu** reduces manual WhatsApp forwarding chaos by checking the **latest available eRaktKosh blood bank inventory** (cached per city for up to 15 minutes in Upstash Redis) first, and cascading to nearby compatible donors over **FCM Web Push** and **Telegram Bot** in parallel.
 
 <table>
   <tr>
@@ -38,14 +38,14 @@ Experience how **RaktKhoj** reduces manual WhatsApp forwarding chaos by checking
   </tr>
   <tr>
     <td align="center">
-      <img src="docs/media/raktkhoj-launch-film.gif" alt="RaktKhoj Product Launch Film" width="100%" />
+      <img src="docs/media/raktkhoj-launch-film.gif" alt="RaktSetu Product Launch Film" width="100%" />
       <br />
       <sub><b>1920×1080 Landscape</b> · Latest eRaktKosh discovery, 15m Upstash Redis city cache, parallel FCM + Telegram cascade, Express QR SOS &amp; Camps</sub>
       <br />
       <a href="docs/media/raktkhoj-launch-film.mp4?raw=true"><b>⬇ Download Full 1080p MP4 (with audio)</b></a>
     </td>
     <td align="center">
-      <img src="docs/media/raktkhoj-vertical-reel.gif" alt="RaktKhoj Vertical Emergency Reel" width="60%" />
+      <img src="docs/media/raktkhoj-vertical-reel.gif" alt="RaktSetu Vertical Emergency Reel" width="60%" />
       <br />
       <sub><b>1080×1920 Vertical Reel</b> · Hospital emergency story, real-time Waiting Room unlock &amp; scannable SOS QR flow</sub>
       <br />
@@ -58,7 +58,7 @@ Experience how **RaktKhoj** reduces manual WhatsApp forwarding chaos by checking
 
 ## 📑 Table of Contents
 1. [Product Showcase & Video Reels](#-product-showcase--video-reels)
-2. [Executive Summary: What is RaktKhoj?](#-what-is-raktkhoj)
+2. [Executive Summary: What is RaktSetu?](#-what-is-raktsetu)
 3. [The Healthcare Crisis: Problems We Face](#-the-healthcare-crisis-problems-we-face)
 4. [The Solution: Two-Stage Active Cascade Engine](#-the-solution-two-stage-active-cascade-engine)
 5. [Notification & Dispatch Ecosystem](#-notification--dispatch-ecosystem)
@@ -82,13 +82,13 @@ Experience how **RaktKhoj** reduces manual WhatsApp forwarding chaos by checking
 
 ---
 
-## 🔍 What is RaktKhoj?
+## 🔍 What is RaktSetu?
 
-**RaktKhoj (रक्तखोज)** is a mission-critical emergency blood discovery and automated routing Progressive Web Application (PWA) designed to reduce coordination delays during medical emergencies.
+**RaktSetu (रक्तसेतु)** is a mission-critical emergency blood discovery and automated routing Progressive Web Application (PWA) designed to reduce coordination delays during medical emergencies.
 
-Unlike traditional static donor directories or ad-hoc social media messaging chains, RaktKhoj functions as an **autonomous, privacy-preserving routing engine**. When an emergency occurs, it coordinates institutional stock lookup with an automated volunteer donor cascade, utilizing real-time geographic proximity, precise Red Blood Cell (RBC) and blood component compatibility, and cryptographic contact locking.
+Unlike traditional static donor directories or ad-hoc social media messaging chains, RaktSetu functions as an **autonomous, privacy-preserving routing engine**. When an emergency occurs, it coordinates institutional stock lookup with an automated volunteer donor cascade, utilizing real-time geographic proximity, precise Red Blood Cell (RBC) and blood component compatibility, and cryptographic contact locking.
 
-> **RaktKhoj Core Mission:** *Bridging the fatal time gap between blood seekers, licensed blood banks, and verified voluntary donors.*
+> **RaktSetu Core Mission:** *Bridging the fatal time gap between blood seekers, licensed blood banks, and verified voluntary donors.*
 
 ---
 
@@ -96,7 +96,7 @@ Unlike traditional static donor directories or ad-hoc social media messaging cha
 
 Emergency blood discovery is often slowed by five systemic bottlenecks:
 
-![Critical Blood Logistics Bottlenecks Solved by RaktKhoj](docs/media/diagrams/healthcare-problem.svg)
+![Critical Blood Logistics Bottlenecks Solved by RaktSetu](docs/media/diagrams/healthcare-problem.svg)
 
 ### The 5 Systemic Failures:
 1. **Severe Inventory Fragmentation**: Government portals (such as eRaktKosh) update asynchronously; local private hospital banks maintain isolated siloes without standardized open APIs.
@@ -109,9 +109,9 @@ Emergency blood discovery is often slowed by five systemic bottlenecks:
 
 ## 💡 The Solution: Two-Stage Active Cascade Engine
 
-RaktKhoj resolves these bottlenecks through a **deterministic, two-stage cascading architecture**:
+RaktSetu resolves these bottlenecks through a **deterministic, two-stage cascading architecture**:
 
-![RaktKhoj Two-Stage Emergency Blood Discovery Workflow](docs/media/diagrams/two-stage-routing.svg)
+![RaktSetu Two-Stage Emergency Blood Discovery Workflow](docs/media/diagrams/two-stage-routing.svg)
 
 ### 1. Stage 1: Institutional Discovery (Licensed Blood Banks)
 - Instantly queries licensed regional blood banks within a customizable radius (**5 km, 10 km, 50 km**).
@@ -130,7 +130,7 @@ RaktKhoj resolves these bottlenecks through a **deterministic, two-stage cascadi
 
 ## 📲 Notification & Dispatch Ecosystem
 
-RaktKhoj employs an enterprise-grade, asynchronous **Notification Outbox** architecture with worker leasing, idempotency keys, and exponential backoff.
+RaktSetu employs an enterprise-grade, asynchronous **Notification Outbox** architecture with worker leasing, idempotency keys, and exponential backoff.
 
 | Channel | Current Status | Primary Operational Responsibility | Technical Mechanism |
 | :--- | :--- | :--- | :--- |
@@ -185,9 +185,9 @@ RaktKhoj employs an enterprise-grade, asynchronous **Notification Outbox** archi
 
 ## 🏆 Workflow Approach Comparison
 
-The table below contrasts common emergency blood coordination workflows with RaktKhoj's implemented architecture (not independently benchmarked industry metrics):
+The table below contrasts common emergency blood coordination workflows with RaktSetu's implemented architecture (not independently benchmarked industry metrics):
 
-| Workflow Dimension | Traditional Blood Banks | Ad-Hoc Social / Messaging Groups | Typical Directory Apps | **RaktKhoj (रक्तखोज)** |
+| Workflow Dimension | Traditional Blood Banks | Ad-Hoc Social / Messaging Groups | Typical Directory Apps | **RaktSetu (रक्तसेतु)** |
 | :--- | :---: | :---: | :---: | :---: |
 | **Coordination Model** | Manual phone inquiries | Unstructured message forwarding | Directory / manual lookup | **Automated async outbox cascade** |
 | **Inventory Discovery** | Direct phone verification | None | Varies by platform | **Latest available eRaktKosh stock (15m Redis cache) + DB** |
@@ -204,13 +204,13 @@ The table below contrasts common emergency blood coordination workflows with Rak
 
 ### Publication-Grade Architecture Diagram
 
-![RaktKhoj Six-Layer System Architecture](docs/media/diagrams/system-architecture.svg)
+![RaktSetu Six-Layer System Architecture](docs/media/diagrams/system-architecture.svg)
 
 ---
 
 ### End-to-End Emergency Lifecycle Sequence Diagram
 
-![RaktKhoj End-to-End Emergency Lifecycle Sequence](docs/media/diagrams/emergency-lifecycle.svg)
+![RaktSetu End-to-End Emergency Lifecycle Sequence](docs/media/diagrams/emergency-lifecycle.svg)
 
 ---
 
@@ -219,7 +219,7 @@ The table below contrasts common emergency blood coordination workflows with Rak
 
 <br />
 
-![RaktKhoj Blood Request Finite State Machine](docs/media/diagrams/request-state-machine.svg)
+![RaktSetu Blood Request Finite State Machine](docs/media/diagrams/request-state-machine.svg)
 
 > **State Semantics:** The backend preserves six states (`searching`, `bank_found`, `donors_notified`, `fulfilled`, `cancelled`, `expired`) in `apps/api/src/services/request-service.ts`. Currently, `fulfilled` represents either a confirmed Stage 1 blood bank match or Stage 2 donor acceptance with contact unlocked in the Waiting Room — **not** proof of a completed physical donation or transfusion. If an accepted donor subsequently declines, the request transitions back to `donors_notified`. Both `cancelled` and `expired` (3-hour TTL) are terminal states.
 
@@ -243,7 +243,7 @@ $$d = R \cdot c$$
 *Where $R = 6371\text{ km}$ (mean radius of Earth). Implemented in [`packages/shared/src/geo-utils.ts`](packages/shared/src/geo-utils.ts).*
 
 ### 2. Spatial Bounding Box Optimization
-Directly computing the transcendental Haversine formula across thousands of database rows induces high CPU overhead. RaktKhoj applies an initial planar bounding box filter:
+Directly computing the transcendental Haversine formula across thousands of database rows induces high CPU overhead. RaktSetu applies an initial planar bounding box filter:
 
 $$\Delta\phi_{\text{lat}} = \frac{r}{R} \cdot \left(\frac{180^\circ}{\pi}\right)$$
 
@@ -276,7 +276,7 @@ $$\mathcal{C}_{\text{RBC}}(R) = \{ D \in \mathcal{G} \mid \text{Antigens}(D) \su
 
 ## 🔐 Zero-Trust Security & Cryptographic Privacy Architecture
 
-RaktKhoj enforces a strict **Capability-Based Cryptographic Security** model designed to resist malicious crawling, denial-of-service, and donor data harvesting.
+RaktSetu enforces a strict **Capability-Based Cryptographic Security** model designed to resist malicious crawling, denial-of-service, and donor data harvesting.
 
 | Token Name | Generation Scope | Target Endpoint | Purpose & Security Guarantee |
 | :--- | :--- | :--- | :--- |
@@ -295,7 +295,7 @@ RaktKhoj enforces a strict **Capability-Based Cryptographic Security** model des
 
 ## 📂 Monorepo Structure & Technical Blueprint
 
-RaktKhoj is built as a high-performance monorepo powered by **Turborepo** and **Bun**:
+RaktSetu is built as a high-performance monorepo powered by **Turborepo** and **Bun**:
 
 ```
 .
@@ -386,7 +386,7 @@ DONOR_SESSION_SECRET="your-ultra-secure-hmac-sha256-secret-key-min-32-chars"
 
 # Telegram Bot Integration (Notification Confirmations)
 TELEGRAM_BOT_TOKEN="123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ"
-TELEGRAM_BOT_USERNAME="RaktKhojDonorBot"
+TELEGRAM_BOT_USERNAME="RaktSetuDonorBot"
 
 # Firebase Cloud Messaging (OTP & Urgent Alerts)
 FIREBASE_PROJECT_ID="your-firebase-project-id"
@@ -428,12 +428,12 @@ bun run dev
 
 ## 📄 Citation
 
-If you reference or build upon RaktKhoj in your work, please use the software citation below (also provided in [`CITATION.cff`](CITATION.cff)):
+If you reference or build upon RaktSetu in your work, please use the software citation below (also provided in [`CITATION.cff`](CITATION.cff)):
 
 ```bibtex
-@software{raktkhoj2026,
-  title={RaktKhoj (RaktSetu): Emergency Blood Discovery and Cascading Donor Routing Engine},
-  author={{RaktKhoj Contributors}},
+@software{raktsetu2026,
+  title={RaktSetu (RaktSetu): Emergency Blood Discovery and Cascading Donor Routing Engine},
+  author={{RaktSetu Contributors}},
   year={2026},
   version={1.0.0},
   url={https://github.com/Ganesh07A/raktsetu}
@@ -453,5 +453,5 @@ Distributed under the **MIT License**. See `LICENSE` for more information.
 
 <p align="center">
   <b>Built with ❤️ for saving lives across India and beyond.</b><br>
-  <sub>RaktKhoj Platform</sub>
+  <sub>RaktSetu Platform</sub>
 </p>
