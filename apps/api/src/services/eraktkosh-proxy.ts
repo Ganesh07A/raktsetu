@@ -181,7 +181,7 @@ export class ERaktKoshProxyService {
         const res = await fetch(url, {
           method: 'GET',
           headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) RaktKhoj/1.0',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) RaktSetu/1.0',
             Accept: 'application/json, text/plain, */*',
           },
           signal: controller.signal,
