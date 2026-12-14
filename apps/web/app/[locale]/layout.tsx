@@ -19,11 +19,22 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
+const rawGoogleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const googleSiteVerification =
+  rawGoogleVerification?.match(/content=["']([^"']+)["']/i)?.[1]?.trim() || rawGoogleVerification;
+
 export const metadata: Metadata = {
   title: 'RaktSetu — Emergency Blood Discovery (रक्तसेतु)',
   description:
     'Find verified blood banks with real-time inventory and connect with nearby voluntary blood donors in medical emergencies across India.',
   manifest: '/manifest.webmanifest',
+  ...(googleSiteVerification
+    ? {
+        verification: {
+          google: googleSiteVerification,
+        },
+      }
+    : {}),
   icons: {
     icon: '/icons/icon-192x192.png',
     apple: '/icons/apple-touch-icon.png',
