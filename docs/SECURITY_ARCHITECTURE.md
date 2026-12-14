@@ -1,4 +1,4 @@
-# RaktSetu / RaktKhoj — Security Architecture Specification
+# RaktSetu / RaktSetu — Security Architecture Specification
 **Document Version:** 2.0 (Post-Checkpoint 4 Remediation)  
 **Target Environments:** Staging & Production (`raktkhoj.org`, Render API, Vercel Web)
 
@@ -6,7 +6,7 @@
 
 ## 1. Executive Security Architecture Overview
 
-RaktSetu / RaktKhoj is an emergency blood coordination network operating in high-stress, mission-critical healthcare scenarios. In emergency coordination systems, user friction must be minimized while strictly upholding zero-trust data protection principles. 
+RaktSetu / RaktSetu is an emergency blood coordination network operating in high-stress, mission-critical healthcare scenarios. In emergency coordination systems, user friction must be minimized while strictly upholding zero-trust data protection principles. 
 
 The architecture employs **Cryptographic Capability-Based Security** combined with **Shared Distributed Security State** across API replicas to eliminate reliance on centralized sessions, prevent PII harvesting, guarantee request idempotency, enforce distributed rate limiting, and protect patient and donor privacy.
 
