@@ -84,7 +84,7 @@ describe('GET /health', () => {
 
   it('flags the deployed web origin when it is missing from CORS_ORIGIN', async () => {
     process.env.NODE_ENV = 'test';
-    process.env.PUBLIC_WEB_ORIGIN = 'https://raktsetu-six.vercel.app';
+    process.env.PUBLIC_WEB_ORIGIN = 'https://app.raktsetu.org';
     delete process.env.CORS_ORIGIN;
     const res = await app.request('/health');
     const body = (await res.json()) as { problems: Array<{ key: string }> };
