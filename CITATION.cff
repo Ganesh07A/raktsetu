@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "RaktKhoj (RaktSetu): Emergency Blood Discovery and Cascading Donor Routing Engine"
+title: "RaktSetu (RaktSetu): Emergency Blood Discovery and Cascading Donor Routing Engine"
 type: software
 authors:
-  - name: "RaktKhoj Contributors"
+  - name: "RaktSetu Contributors"
 repository-code: "https://github.com/Ganesh07A/raktsetu"
 url: "https://raktsetu-six.vercel.app"
 license: MIT
