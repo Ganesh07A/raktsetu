@@ -19,7 +19,9 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
-const googleSiteVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const rawGoogleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const googleSiteVerification =
+  rawGoogleVerification?.match(/content=["']([^"']+)["']/i)?.[1]?.trim() || rawGoogleVerification;
 
 export const metadata: Metadata = {
   title: 'RaktSetu — Emergency Blood Discovery (रक्तसेतु)',
