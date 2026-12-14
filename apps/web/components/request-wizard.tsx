@@ -283,7 +283,7 @@ export function RequestWizard() {
         const nomRes = await fetch(
           `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&accept-language=en`,
           {
-            headers: { 'User-Agent': 'RaktKhoj-BloodDiscovery/1.0' },
+            headers: { 'User-Agent': 'RaktSetu-BloodDiscovery/1.0' },
             signal: controller.signal,
           }
         );
@@ -1095,7 +1095,7 @@ export function RequestWizard() {
                       <MapPin className="w-5 h-5 fill-sky-400 text-slate-900" />
                     </div>
                     <div className="text-sm font-semibold leading-snug">
-                      <span className="font-bold">RaktKhoj</span> wants to use your device&apos;s location
+                      <span className="font-bold">RaktSetu</span> wants to use your device&apos;s location
                     </div>
                   </div>
 
