@@ -28,7 +28,7 @@ app.use('*', async (c, next) => {
   c.header('Permissions-Policy', 'geolocation=(), camera=(), microphone=()');
 });
 
-const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:3000,https://raktkhoj.org')
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:3000,https://raktsetu-six.vercel.app')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
