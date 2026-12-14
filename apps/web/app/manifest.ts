@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'RaktKhoj — Emergency Blood Discovery (रक्तखोज)',
-    short_name: 'RaktKhoj',
+    name: 'RaktSetu — Emergency Blood Discovery (रक्तसेतु)',
+    short_name: 'RaktSetu',
     description:
       'Emergency blood discovery and routing active engine connecting patients with verified blood banks and compatible volunteer donors in India.',
     start_url: '/',
