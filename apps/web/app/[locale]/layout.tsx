@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'RaktKhoj — Emergency Blood Discovery (रक्तखोज)',
+  title: 'RaktSetu — Emergency Blood Discovery (रक्तसेतु)',
   description:
     'Find verified blood banks with real-time inventory and connect with nearby voluntary blood donors in medical emergencies across India.',
   manifest: '/manifest.webmanifest',
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'RaktKhoj',
+    title: 'RaktSetu',
   },
 };
 
@@ -94,10 +94,10 @@ export default async function LocaleLayout({
                 <div>
                   <div className="flex items-center gap-1.5">
                     <span className="font-extrabold text-lg sm:text-xl text-slate-900 tracking-tight">
-                      RaktKhoj
+                      RaktSetu
                     </span>
                     <span className="text-sm font-semibold text-red-600">
-                      रक्तखोज
+                      रक्तसेतु
                     </span>
                   </div>
                   <p className="text-[10px] text-slate-500 font-medium -mt-1 hidden sm:block">
@@ -146,12 +146,12 @@ export default async function LocaleLayout({
                   <div className="flex items-center gap-2">
                     <HeartPulse className="h-5 w-5 text-red-600" />
                     <span className="font-bold text-base text-slate-900">
-                      RaktKhoj (रक्तखोज)
+                      RaktSetu (रक्तसेतु)
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     {locale === 'hi'
-                      ? 'रक्तखोज भारत में आपातकालीन परिस्थितियों में सत्यापित ब्लड बैंकों और नजदीकी रक्तदाताओं को तुरंत जोड़ने वाला एक खुला तकनीकी मंच है। हर सेकंड मायने रखता है।'
+                      ? 'रक्तसेतु भारत में आपातकालीन परिस्थितियों में सत्यापित ब्लड बैंकों और नजदीकी रक्तदाताओं को तुरंत जोड़ने वाला एक खुला तकनीकी मंच है। हर सेकंड मायने रखता है।'
                       : 'An active routing engine connecting families in medical emergencies with real-time blood bank inventory and compatible volunteer donors across India.'}
                   </p>
                 </div>
@@ -204,7 +204,7 @@ export default async function LocaleLayout({
               </div>
 
               <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">
-                <p>© 2026 RaktKhoj (रक्तखोज). Built for India 🇮🇳</p>
+                <p>© 2026 RaktSetu (रक्तसेतु). Built for India 🇮🇳</p>
                 <p className="mt-2 sm:mt-0 font-medium">
                   {locale === 'hi' ? 'रक्तदान महादान' : 'Saving Lives Every Second'}
                 </p>

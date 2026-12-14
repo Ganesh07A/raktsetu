@@ -81,7 +81,7 @@ export function inspectConfig(): ConfigReport {
     : adcPath
       ? 'GOOGLE_APPLICATION_CREDENTIALS'
       : null;
-  const corsOrigins = (read('CORS_ORIGIN') || 'http://localhost:3000,https://raktkhoj.org')
+  const corsOrigins = (read('CORS_ORIGIN') || 'http://localhost:3000,https://raktsetu-six.vercel.app')
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);

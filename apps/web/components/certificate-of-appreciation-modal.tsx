@@ -247,7 +247,7 @@ export function CertificateOfAppreciationModal({
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/^-+|-+$/g, '') || 'donor';
       const safeReqSlug = requestId.replace(/[^a-zA-Z0-9_-]/g, '').slice(-10) || 'raktkhoj';
-      doc.save(`RaktKhoj-Certificate-${safeNameSlug}-${safeReqSlug}.pdf`);
+      doc.save(`RaktSetu-Certificate-${safeNameSlug}-${safeReqSlug}.pdf`);
     } catch (error) {
       setPdfError(
         error instanceof Error
@@ -434,7 +434,7 @@ export function CertificateOfAppreciationModal({
                   opacity="0.75"
                 />
 
-                {/* RaktKhoj + Devanagari */}
+                {/* RaktSetu + Devanagari */}
                 <text
                   x="190"
                   y="93"
@@ -454,7 +454,7 @@ export function CertificateOfAppreciationModal({
                   fontWeight="700"
                   fill="#b91c1c"
                 >
-                  रक्तखोज
+                  रक्तसेतु
                 </text>
 
                 {/* Vertical separator */}
@@ -745,7 +745,7 @@ export function CertificateOfAppreciationModal({
                 />
                 <line x1="422" y1="946" x2="518" y2="946" stroke="#b91c1c" strokeWidth="1.4" />
 
-                {/* Column 3: Blue-ink Handwritten Signature + Team RaktKhoj */}
+                {/* Column 3: Blue-ink Handwritten Signature + Team RaktSetu */}
                 <g transform="translate(550, 822)">
                   <path
                     d="M34,62 C20,56 16,38 30,26 C44,14 68,18 62,36 C56,52 24,58 18,74 C14,84 26,88 38,80 C52,70 64,54 70,48 C72,46 68,58 76,56 C82,54 88,44 94,46 C98,48 94,58 102,54 C110,50 118,36 126,34 C132,32 126,52 134,50 C142,48 152,32 162,22"
@@ -780,7 +780,7 @@ export function CertificateOfAppreciationModal({
                   fontWeight="600"
                   fill="#0f172a"
                 >
-                  Team RaktKhoj
+                  Team RaktSetu
                 </text>
               </g>
 

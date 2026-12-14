@@ -2,7 +2,7 @@ import type { TranslationDictionary } from './en';
 
 export const hi: TranslationDictionary = {
   common: {
-    appName: 'रक्तखोज',
+    appName: 'रक्तसेतु',
     tagline: 'आपातकालीन रक्त खोज और सहायता प्रणाली',
     search: 'खोजें',
     cancel: 'रद्द करें',
@@ -66,7 +66,7 @@ export const hi: TranslationDictionary = {
     allDeclined:
       'इस दायरे में किसी दाता ने पुष्टि नहीं की। क्या आप 50 कि.मी. तक दायरा बढ़ाना चाहते हैं?',
     expandRadius: 'दायरा बढ़ाकर 50 कि.मी. करें',
-    templateHeader: 'आपातकालीन रक्त अनुरोध — रक्तखोज',
+    templateHeader: 'आपातकालीन रक्त अनुरोध — रक्तसेतु',
     templateBody:
       'नमस्ते {{1}}, {{3}} अस्पताल में मरीज को {{2}} रक्त की तत्काल आवश्यकता है (दूरी: {{4}})। क्या आप मदद कर सकते हैं?',
     acceptButton: '✅ मैं दान कर सकता/सकती हूँ',
@@ -85,7 +85,7 @@ export const hi: TranslationDictionary = {
     expandRadius: 'दायरा बढ़ाकर 50 कि.मी. करें',
   },
   whatsapp: {
-    templateHeader: 'आपातकालीन रक्त अनुरोध — रक्तखोज',
+    templateHeader: 'आपातकालीन रक्त अनुरोध — रक्तसेतु',
     templateBody:
       'नमस्ते {{1}}, {{3}} अस्पताल में मरीज को {{2}} रक्त की तत्काल आवश्यकता है (दूरी: {{4}})। क्या आप मदद कर सकते हैं?',
     acceptButton: '✅ मैं दान कर सकता/सकती हूँ',

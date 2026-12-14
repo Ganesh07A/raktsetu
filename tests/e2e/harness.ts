@@ -1,5 +1,5 @@
 /**
- * RaktKhoj (रक्तखोज) E2E Test Harness
+ * RaktSetu (रक्तसेतु) E2E Test Harness
  * 
  * Provides:
  * 1. Pure biological, mathematical, and schema validation oracles
@@ -837,7 +837,7 @@ export const I18N_DICTIONARIES = {
   },
   hi: {
     common: {
-      appName: "रक्तखोज",
+      appName: "रक्तसेतु",
       tagline: "हर सेकंड मायने रखता है — रक्त खोजें",
       search: "खोजें",
       cancel: "रद्द करें",

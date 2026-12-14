@@ -3,7 +3,7 @@ import { RequestWizard } from '@/components/request-wizard';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Mobile Express SOS | RaktKhoj (रक्तखोज)',
+  title: 'Mobile Express SOS | RaktSetu (रक्तसेतु)',
   description:
     'Mobile-friendly step-by-step emergency blood request wizard with GPS auto-detection, live blood bank stock search, and instant FCM Push & Telegram donor alerts.',
 };

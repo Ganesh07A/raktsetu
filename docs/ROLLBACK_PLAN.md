@@ -1,4 +1,4 @@
-# RaktSetu / RaktKhoj — Staging & Production Rollback Plan
+# RaktSetu / RaktSetu — Staging & Production Rollback Plan
 **Document Version:** 1.0  
 **Target Environments:** Render API, Vercel Web, PostgreSQL Database
 

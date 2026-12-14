@@ -466,8 +466,8 @@ export function WaitingRoom({ requestId, requestCloseToken, requestViewToken, in
             </CardTitle>
             <CardDescription className="text-emerald-900/80">
               {isHi
-                ? 'यह रक्तखोज प्रशंसा प्रमाणपत्र एक पूर्ण हो चुके आपातकालीन रक्त अनुरोध से जुड़ा है।'
-                : 'This RaktKhoj Certificate of Appreciation corresponds to a fulfilled emergency blood request.'}
+                ? 'यह रक्तसेतु प्रशंसा प्रमाणपत्र एक पूर्ण हो चुके आपातकालीन रक्त अनुरोध से जुड़ा है।'
+                : 'This RaktSetu Certificate of Appreciation corresponds to a fulfilled emergency blood request.'}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">

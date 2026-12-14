@@ -1,4 +1,4 @@
-# RaktSetu / RaktKhoj — Staging & Production Deployment Checklist
+# RaktSetu / RaktSetu — Staging & Production Deployment Checklist
 **Document Version:** 1.0  
 **Target Environments:** Staging (`raktsetu-staging`), Production (`raktsetu-six.vercel.app`, `raktsetu-api-fsyx.onrender.com`)
 

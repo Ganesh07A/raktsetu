@@ -3,7 +3,7 @@ import { RequestWizard } from '@/components/request-wizard';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Request Blood | RaktKhoj (रक्तखोज)',
+  title: 'Request Blood | RaktSetu (रक्तसेतु)',
   description:
     'Emergency blood discovery and routing — find nearby blood banks with stock or trigger instant FCM Web Push & Telegram notifications to nearby compatible donors.',
 };
