@@ -1,6 +1,6 @@
 export const en = {
   common: {
-    appName: 'RaktKhoj',
+    appName: 'RaktSetu',
     tagline: 'Emergency Blood Discovery & Routing Engine',
     search: 'Search',
     cancel: 'Cancel',
@@ -64,7 +64,7 @@ export const en = {
     allDeclined:
       'No donors were able to accept within this radius. Would you like to expand radius to 50 km?',
     expandRadius: 'Expand Radius to 50 km',
-    templateHeader: 'Emergency Blood Request — RaktKhoj',
+    templateHeader: 'Emergency Blood Request — RaktSetu',
     templateBody:
       'Hello {{1}}, a patient urgently needs {{2}} blood at {{3}} ({{4}} away). Can you help save a life?',
     acceptButton: '✅ I Can Donate',
@@ -83,7 +83,7 @@ export const en = {
     expandRadius: 'Expand Radius to 50 km',
   },
   whatsapp: {
-    templateHeader: 'Emergency Blood Request — RaktKhoj',
+    templateHeader: 'Emergency Blood Request — RaktSetu',
     templateBody:
       'Hello {{1}}, a patient urgently needs {{2}} blood at {{3}} ({{4}} away). Can you help save a life?',
     acceptButton: '✅ I Can Donate',
