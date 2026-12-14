@@ -83,8 +83,8 @@ export default function HomePage() {
 
           <p className="text-base sm:text-lg text-red-100 max-w-2xl leading-relaxed">
             {isHi
-              ? 'सत्यापित ब्लड बैंकों से वास्तविक समय में स्टॉक देखें। यदि स्टॉक उपलब्ध न हो, तो रक्तखोज तुरंत आपके नजदीकी संगत स्वयंसेवी रक्तदाताओं को FCM पुश और टेलीग्राम बॉट द्वारा सक्रिय करता है।'
-              : 'Discover nearby blood banks with real-time stock inventory. If blood banks are out of stock, RaktKhoj automatically cascades to nearby compatible volunteer donors via FCM Web Push & Telegram.'}
+              ? 'सत्यापित ब्लड बैंकों से वास्तविक समय में स्टॉक देखें। यदि स्टॉक उपलब्ध न हो, तो रक्तसेतु तुरंत आपके नजदीकी संगत स्वयंसेवी रक्तदाताओं को FCM पुश और टेलीग्राम बॉट द्वारा सक्रिय करता है।'
+              : 'Discover nearby blood banks with real-time stock inventory. If blood banks are out of stock, RaktSetu automatically cascades to nearby compatible volunteer donors via FCM Web Push & Telegram.'}
           </p>
 
           {/* Primary Action Buttons */}
@@ -146,7 +146,7 @@ export default function HomePage() {
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
               {isHi
                 ? 'रक्तदान शिविर या रक्तदाता नेटवर्क से जुड़ें'
-                : 'Running a blood camp or want to donate? List it on RaktKhoj.'}
+                : 'Running a blood camp or want to donate? List it on RaktSetu.'}
             </h2>
           </div>
           <Link
@@ -265,7 +265,7 @@ export default function HomePage() {
       <section className="space-y-6">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <Badge variant="outline" className="text-red-700 border-red-300 bg-red-50 text-xs">
-            {isHi ? 'प्रणाली की कार्यप्रणाली' : 'How RaktKhoj Works'}
+            {isHi ? 'प्रणाली की कार्यप्रणाली' : 'How RaktSetu Works'}
           </Badge>
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
             {isHi
@@ -274,8 +274,8 @@ export default function HomePage() {
           </h2>
           <p className="text-sm text-slate-600">
             {isHi
-              ? 'रक्तखोज कोई साधारण निर्देशिका नहीं है। यह जीवन बचाने के लिए सक्रिय तकनीक का उपयोग करता है।'
-              : 'RaktKhoj does not leave families helpless when blood banks run out of stock.'}
+              ? 'रक्तसेतु कोई साधारण निर्देशिका नहीं है। यह जीवन बचाने के लिए सक्रिय तकनीक का उपयोग करता है।'
+              : 'RaktSetu does not leave families helpless when blood banks run out of stock.'}
           </p>
         </div>
 
