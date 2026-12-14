@@ -442,7 +442,7 @@ describe('Adversarial Hono API Testing', () => {
     });
 
     it('returns Access-Control-Allow-Origin for every configured origin', async () => {
-      const configuredOrigins = (process.env.CORS_ORIGIN || 'http://localhost:3000,https://raktkhoj.org')
+      const configuredOrigins = (process.env.CORS_ORIGIN || 'http://localhost:3000,https://raktsetu-six.vercel.app')
         .split(',')
         .map((origin) => origin.trim())
         .filter(Boolean);

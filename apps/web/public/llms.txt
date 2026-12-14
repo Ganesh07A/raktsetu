@@ -1,0 +1,25 @@
+# RaktSetu (रक्तसेतु)
+
+> Emergency Blood Discovery & Two-Stage Cascading Donor Routing PWA for India.
+
+RaktSetu connects blood seekers with licensed blood banks and compatible voluntary blood donors using a two-stage routing engine:
+
+1. **Stage 1 — Institutional Blood Bank Discovery:** Queries latest available eRaktKosh blood bank stock (cached per city for up to 15 minutes in Upstash Redis) and local database records within 5 km, 10 km, or 50 km.
+2. **Stage 2 — Volunteer Donor Cascade:** When matching institutional stock is unavailable, filters compatible nearby donors using bounding-box + Haversine distance, component-specific ABO/Rh compatibility (`PRBC`, `whole_blood`, `ffp`, `platelets`), and eligibility cooldowns (90 days male / 120 days female), then dispatches parallel alerts via **FCM Web Push** and **Telegram Bot**.
+3. **Privacy-Preserving Contact Gate:** Donor phone numbers stay hidden behind capability tokens (`requestViewToken`, `requestCloseToken`, `donorResponseToken`) until a donor explicitly accepts.
+
+## Public Routes (English `/en` & Hindi `/hi`)
+
+- `/en` | `/hi`: Home & emergency entry point
+- `/en/search` | `/hi/search`: Blood bank & component search (`Whole Blood`, `PRBC`, `FFP`, `Platelets`)
+- `/en/request` | `/hi/request`: Emergency blood request wizard
+- `/en/sos` | `/hi/sos`: Express mobile QR SOS flow
+- `/en/camps` | `/hi/camps`: Blood donation camps map & registration
+- `/en/donor/register` | `/hi/donor/register`: Voluntary blood donor registration
+- `/en/offline` | `/hi/offline`: Offline emergency helpline directory
+
+## Technical & Indexing Resources
+
+- Sitemap: https://raktsetu-six.vercel.app/sitemap.xml
+- Robots: https://raktsetu-six.vercel.app/robots.txt
+- Source Repository: https://github.com/Ganesh07A/raktsetu
