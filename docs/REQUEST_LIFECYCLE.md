@@ -1,7 +1,7 @@
 # RaktSetu Blood Request Lifecycle & State Machine Specification
 
 ## 1. Overview
-This specification documents the formal lifecycle, state machine, and concurrency invariants for emergency blood requests in RaktSetu / RaktKhoj.
+This specification documents the formal lifecycle, state machine, and concurrency invariants for emergency blood requests in RaktSetu / RaktSetu.
 
 ```mermaid
 stateDiagram-v2
