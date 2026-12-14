@@ -195,7 +195,7 @@ describe("Tier 2 — Boundary & Corner Cases", () => {
         if (primary) return primary;
         return (I18N_DICTIONARIES.en as any)?.[ns]?.[key] ?? key;
       };
-      expect(getTranslation("hi", "common", "appName")).toBe("रक्तखोज");
+      expect(getTranslation("hi", "common", "appName")).toBe("रक्तसेतु");
       expect(getTranslation("hi", "nonExistent", "missingKey")).toBe("missingKey");
     });
 
@@ -1082,7 +1082,7 @@ describe("Tier 2 — Boundary & Corner Cases", () => {
 
     test("maintains query string parameters across locale switches", () => {
       const switchLocale = (currentPath: string, newLocale: string) => {
-        const url = new URL(`https://raktkhoj.org${currentPath}`);
+        const url = new URL(`https://raktsetu-six.vercel.app${currentPath}`);
         const parts = url.pathname.split("/").filter(Boolean);
         parts[0] = newLocale;
         return `/${parts.join("/")}${url.search}`;
